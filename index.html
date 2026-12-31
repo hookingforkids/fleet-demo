@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ديمو نظام إدارة وصيانة أسطول المركبات والتشغيل والأرشيف الرقمي — قسم مركبات مديرية أمن البحر الأحمر">
+<title>منظومة أسطول المركبات — ديمو</title>
+<style>
+:root{
+  --navy:#0c2a3c; --navy2:#123c52; --teal:#0e6e6e; --teal-soft:#e6f2f2;
+  --gold:#c8a24a; --bg:#f2f5f8; --card:#ffffff; --line:#e0e7ee; --txt:#17242f;
+  --muted:#6d7f8f; --red:#c0392b; --red-soft:#fdecea; --green:#1d8348; --green-soft:#e8f6ee;
+  --amber:#b9770e; --amber-soft:#fdf3e3; --blue:#1f5f8b; --shadow:0 1px 2px rgba(16,38,54,.06),0 8px 24px rgba(16,38,54,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--txt); font-size:15px; line-height:1.65;
+  font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Dubai",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0;font-weight:700;line-height:1.35}
+a{color:var(--teal)}
+button{font-family:inherit}
+
+/* layout */
+.app{display:grid;grid-template-columns:272px 1fr;min-height:100vh}
+.sidebar{background:linear-gradient(175deg,#0c2a3c 0%,#123c52 60%,#0f4a53 100%);color:#dce8ef;height:100vh;position:sticky;top:0;display:flex;flex-direction:column;overflow:hidden}
+.brand{padding:20px 18px 16px;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand .logo{display:flex;align-items:center;gap:10px}
+.brand .mark{width:38px;height:38px;border-radius:10px;background:var(--gold);color:#20323c;display:grid;place-items:center;font-weight:800;font-size:17px;flex:0 0 auto}
+.brand h1{font-size:15.5px;color:#fff;letter-spacing:.1px}
+.brand p{margin:2px 0 0;font-size:11.5px;color:#9db4c2;letter-spacing:.2px}
+.roles{padding:14px 14px 6px}
+.roles .lbl{font-size:11px;color:#8fa8b8;margin:0 4px 8px;letter-spacing:.3px}
+.role-btn{display:flex;align-items:center;gap:9px;width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#d7e5ee;border-radius:9px;padding:8px 10px;margin-bottom:7px;cursor:pointer;text-align:right;font-size:13px;transition:.15s}
+.role-btn:hover{background:rgba(255,255,255,.11)}
+.role-btn.active{background:var(--gold);border-color:var(--gold);color:#1d2f39;font-weight:700}
+.role-btn .dot{width:8px;height:8px;border-radius:50%;background:#7fa3b6;flex:0 0 auto}
+.role-btn.active .dot{background:#1d2f39}
+.role-btn small{display:block;font-size:10.5px;opacity:.75;font-weight:400;letter-spacing:.2px}
+.nav{padding:8px 12px 20px;overflow:auto;flex:1}
+.nav .grp{font-size:10.5px;color:#7e99ab;margin:12px 8px 6px;letter-spacing:.4px}
+.nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;color:#cfdde6;text-decoration:none;font-size:13.5px;margin-bottom:2px;cursor:pointer;border:1px solid transparent}
+.nav a:hover{background:rgba(255,255,255,.07)}
+.nav a.active{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.12);font-weight:600}
+.nav a .ic{width:18px;text-align:center;font-size:14px;opacity:.9}
+.nav a .lock{margin-inline-start:auto;font-size:10.5px;color:#f0c674;opacity:.95;border:1px solid rgba(240,198,116,.45);border-radius:5px;padding:1px 5px;letter-spacing:.2px}
+.nav a.denied{color:#8fa3b2}
+.side-foot{padding:12px 16px 16px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:#8ba4b5}
+
+/* topbar */
+.topbar{background:#fff;border-bottom:1px solid var(--line);padding:14px 26px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20}
+.topbar h2{font-size:18px}
+.topbar .sub{font-size:12px;color:var(--muted);margin-top:1px}
+.topbar .spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;background:var(--teal-soft);color:var(--teal);border:1px solid #cfe3e3}
+.pill.date{background:#f1f4f7;color:#42596b;border-color:#e2e9ef}
+.main{padding:22px 26px 60px;max-width:1500px}
+.page-head{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.page-head h3{font-size:20px}
+.page-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.page-head .spacer{flex:1}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:18px 20px;margin-bottom:16px}
+.card h4{font-size:14.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h4 .tag{font-size:11px;font-weight:600;color:var(--muted);background:#f1f4f7;border-radius:6px;padding:2px 7px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+@media(max-width:1180px){.tiles{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:820px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.tile .k{font-size:12px;color:var(--muted);margin-bottom:4px}
+.tile .v{font-size:25px;font-weight:800;letter-spacing:-.4px}
+.tile .n{font-size:11.5px;color:var(--muted);margin-top:2px}
+.tile.alert{border-color:#f0c2bc;background:linear-gradient(180deg,#fff,#fef6f5)}
+.tile.alert .v{color:var(--red)}
+.tile.warn .v{color:var(--amber)}
+.tile.ok .v{color:var(--green)}
+.tile::after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--teal);opacity:.55}
+.tile.alert::after{background:var(--red)}
+.tile.warn::after{background:var(--amber)}
+.tile.ok::after{background:var(--green)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:1080px){.grid2,.grid3{grid-template-columns:1fr}}
+
+/* tables */
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+table.tbl th{background:#f6f9fb;color:#40566a;font-weight:700;text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12.5px;position:sticky;top:0}
+table.tbl td{padding:10px 12px;border-bottom:1px solid #eef2f6;vertical-align:middle}
+table.tbl tr:last-child td{border-bottom:0}
+table.tbl tbody tr:hover{background:#fafcfd}
+table.tbl td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+table.tbl .muted{color:var(--muted);font-size:12px}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:13px}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:6px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap;border:1px solid transparent}
+.b-ok{background:var(--green-soft);color:var(--green);border-color:#cbe9d7}
+.b-red{background:var(--red-soft);color:var(--red);border-color:#f3cfc9}
+.b-amber{background:var(--amber-soft);color:var(--amber);border-color:#f2ddba}
+.b-gray{background:#f1f4f7;color:#4a6076;border-color:#e4eaf0}
+.b-blue{background:#eaf3fa;color:var(--blue);border-color:#cfe3f3}
+
+/* buttons + forms */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--txt);border-radius:8px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.btn:hover{background:#f6f9fb;border-color:#cfdae4}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:#0b5a5a}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#26343d}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:7px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+form.inline{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}
+.field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:#42596b;font-weight:600}
+.field input,.field select,.field textarea{border:1px solid #d6e0e9;border-radius:8px;padding:8px 10px;font-size:13.5px;font-family:inherit;color:var(--txt);background:#fff;font-weight:400}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #bcdcdc;border-color:var(--teal)}
+.field .hint{font-size:11px;color:var(--muted);font-weight:400}
+.form-foot{grid-column:1/-1;display:flex;gap:10px;align-items:center;margin-top:4px}
+.searchbar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.searchbar input,.searchbar select{border:1px solid #d6e0e9;border-radius:8px;padding:7px 11px;font-size:13px;font-family:inherit}
+
+/* alerts */
+.alert{border-radius:10px;padding:12px 14px;font-size:13.5px;display:flex;gap:10px;align-items:flex-start;margin-bottom:14px;border:1px solid}
+.alert.red{background:var(--red-soft);border-color:#f0c2bc;color:#8e2b20}
+.alert.amber{background:var(--amber-soft);border-color:#f0dcbb;color:#8a5c0d}
+.alert.green{background:var(--green-soft);border-color:#cbe9d7;color:#186a3b}
+.alert.blue{background:#eaf3fa;border-color:#cfe3f3;color:#1c5379}
+.alert b{display:block;margin-bottom:2px}
+.alert .ic{font-size:16px;line-height:1.4}
+
+/* toast */
+#toasts{position:fixed;bottom:22px;left:22px;display:flex;flex-direction:column;gap:10px;z-index:200;max-width:420px}
+.toast{background:#122c3a;color:#eef6fa;border-radius:10px;padding:11px 14px;font-size:13px;box-shadow:0 12px 30px rgba(10,30,40,.28);border-inline-start:4px solid var(--teal);animation:tin .18s ease-out}
+.toast.err{border-inline-start-color:var(--red);background:#3a1a17}
+.toast.ok{border-inline-start-color:#2ecc71}
+@keyframes tin{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+
+/* blocked screen */
+.blocked{max-width:720px;margin:6vh auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:34px 30px;text-align:center}
+.blocked .ic{margin-bottom:6px;display:flex;justify-content:center}
+.blocked h3{font-size:20px;margin-bottom:6px}
+.blocked p{color:var(--muted);font-size:13.5px;margin:6px 0}
+.blocked .who{display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.blocked code{background:#f1f4f7;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:12px;color:#3d5468}
+
+/* finance lock */
+.lockbox{background:linear-gradient(160deg,#0c2a3c,#134b52);border-radius:14px;color:#e8f1f6;padding:38px 30px;text-align:center;box-shadow:var(--shadow)}
+.lockbox .ic{margin-bottom:10px;display:flex;justify-content:center}
+.lockbox h3{font-size:21px;color:#fff;margin-bottom:8px}
+.lockbox p{color:#b7cdd9;font-size:13.5px;max-width:560px;margin:6px auto 18px}
+.lockbox .btn{background:var(--gold);border-color:var(--gold);color:#22323b;font-weight:700}
+.countdown{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-size:13px;margin-bottom:12px;font-variant-numeric:tabular-nums}
+
+/* rules */
+.rule{display:flex;gap:12px;padding:14px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#fff}
+.rule .n{width:26px;height:26px;border-radius:8px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-weight:800;font-size:13px;flex:0 0 auto}
+.rule h5{margin:0 0 3px;font-size:13.5px}
+.rule p{margin:0;font-size:12.5px;color:var(--muted)}
+.rule .state{margin-inline-start:auto;align-self:center}
+.log{background:#0f2531;color:#cfe3ee;border-radius:10px;padding:14px;font-family:ui-monospace,Consolas,monospace;font-size:12px;max-height:320px;overflow:auto;direction:ltr;text-align:left}
+.log div{padding:2px 0;border-bottom:1px dashed rgba(255,255,255,.06)}
+.log .t{color:#7fb2c9}
+.log .r{color:#ff9b8f}
+.log .g{color:#8ee0a8}
+
+/* misc */
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:600}
+.hr{height:1px;background:var(--line);margin:14px 0}
+.note{font-size:12px;color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.statline{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:10px}
+.bar{height:8px;border-radius:999px;background:#eef2f6;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal)}
+.bar.red i{background:var(--red)}
+.bar.amber i{background:var(--amber)}
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{height:auto;position:static}
+  .nav{display:flex;overflow-x:auto;gap:6px;padding:8px}
+  .nav .grp,.side-foot{display:none}
+  .nav a{white-space:nowrap;margin:0}
+  .main{padding:16px}
+  .topbar{padding:12px 16px}
+}
+.content{display:flex;flex-direction:column;min-width:0}
+
+/* ---------- الموبايل ---------- */
+@media(max-width:900px){
+  .brand{padding:14px 14px 10px}
+  .brand .mark{width:32px;height:32px;font-size:15px}
+  .brand h1{font-size:14px}
+  .brand p{font-size:10.5px}
+  .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 10px 4px}
+  .roles .lbl{grid-column:1/-1;margin:0 2px 4px;font-size:10px}
+  .role-btn{margin:0;padding:6px 7px;font-size:11.5px;gap:5px;line-height:1.3}
+  .role-btn small{display:none}
+  .nav{padding:6px 8px 10px}
+  .nav a{font-size:12.5px;padding:7px 9px}
+  .topbar{flex-wrap:wrap;gap:8px;padding:10px 12px}
+  .topbar h2{font-size:16px}
+  .topbar .sub{display:none}
+  .topbar .spacer{display:none}
+  .pill.date{display:none}
+  .pill{font-size:11px;padding:4px 9px}
+  .btn.sm{padding:4px 8px;font-size:11.5px}
+  .page-head h3{font-size:17px}
+  .page-head p{font-size:12px}
+  .main{padding:12px 12px 40px}
+  .card{padding:14px 14px;border-radius:11px}
+  .tiles{grid-template-columns:repeat(2,1fr);gap:10px}
+  .tile{padding:11px 12px}
+  .tile .v{font-size:21px}
+  .tile .k{font-size:11px}
+  .tile .n{font-size:10.5px}
+  table.tbl{font-size:12.5px}
+  table.tbl th,table.tbl td{padding:8px 9px}
+  .lockbox{padding:26px 16px}
+  .lockbox h3{font-size:18px}
+  .blocked{padding:24px 16px;margin:4vh auto}
+}
+
+</style>
+</head>
+<body>
+<div id="demo-note" style="position:fixed;inset-inline-start:10px;bottom:10px;z-index:99999;background:rgba(15,23,42,.9);color:#e2e8f0;font:600 12px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:6px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.35);pointer-events:none;direction:rtl">نسخة ديمو تجريبية · كل البيانات وهمية</div>
+<div id="app"></div>
+<div id="toasts"></div>
+<script>
+/* بيانات تجريبية — نظام إدارة وصيانة أسطول المركبات */
+(function (global) {
+  'use strict';
+
+  function d(offset) {
+    var x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() + offset);
+    var m = String(x.getMonth() + 1).padStart(2, '0');
+    var day = String(x.getDate()).padStart(2, '0');
+    return x.getFullYear() + '-' + m + '-' + day;
+  }
+  var T = d(0);
+
+  function vehicle(id, plate, kind, make, model, year, fuel, odo, dept, driver, lic, ins, insp, status, entity, notes) {
+    return { id: id, plate: plate, kind: kind, make: make, model: model, year: year, fuel: fuel,
+      odometer: odo, dept: dept, driver: driver, licenseExpiry: d(lic), insuranceExpiry: d(ins),
+      inspectionExpiry: d(insp), status: status, entity: entity || 'قسم المركبات',
+      chassis: 'CHS' + (1000000 + id * 7717), engine: 'ENG' + (500000 + id * 3313), notes: notes || '' };
+  }
+
+  var vehicles = [
+    vehicle(1, 'ر ع ب 4521', 'سيارة ربع نقل', 'تويوتا', 'هايلكس', 2021, 'سولار', 84320, 'قسم المركبات', 'محمود سيد', 120, 45, 200, 'جاهزة', 'قسم المركبات', 'سيارة القسم الرئيسية'),
+    vehicle(2, 'ر ع ب 1187', 'سيارة ربع نقل', 'ميتسوبيشي', 'L200', 2019, 'سولار', 142600, 'قسم المركبات', 'أحمد فتحي', -35, 60, 150, 'جاهزة', 'قسم المركبات', ''),
+    vehicle(3, 'ر ع ج 7742', 'سيارة ملاكي', 'نيسان', 'صني', 2020, 'بنزين', 96450, 'قسم المركبات', 'مصطفى كامل', 210, 90, 240, 'جاهزة', 'قسم المركبات', ''),
+    vehicle(4, 'ر ع ب 3390', 'سيارة ربع نقل', 'إيسوزو', 'NPR', 2018, 'سولار', 210800, 'قسم المركبات', 'سيد عبد الله', 9, 120, 60, 'جاهزة', 'قسم المركبات', 'رخصة تنتهي قريبًا'),
+    vehicle(5, 'ر ع أ 5566', 'ميني باص', 'هيونداي', 'H1', 2022, 'بنزين', 61200, 'مركز الغردقة', 'رمضان حسن', 400, 300, 330, 'بمأمورية', 'مركز الغردقة', ''),
+    vehicle(6, 'ر ع د 2201', 'سيارة دفع رباعي', 'تويوتا', 'لاند كروزر', 2016, 'بنزين', 318900, 'قسم المركبات', 'عمرو جابر', -70, 80, 20, 'جاهزة', 'قسم المركبات', 'تعمل بتصريح سير مؤقت'),
+    vehicle(7, 'ر ع ب 9034', 'سيارة دبابة', 'شيفروليه', 'دبابة', 2015, 'بنزين', 402100, 'قسم المركبات', 'طارق زكي', -120, 30, 25, 'جاهزة', 'قسم المركبات', ''),
+    vehicle(8, 'ر ع ه 6612', 'لوري', 'مرسيدس', 'أكتروس', 2017, 'سولار', 288400, 'قسم المركبات', 'ياسر منصور', 150, 200, 90, 'تحت الإصلاح', 'قسم المركبات', 'ورشة الفرامل'),
+    vehicle(9, 'ر ع ب 4418', 'لوري قلاب', 'مان', 'TGM', 2019, 'سولار', 176300, 'قسم المركبات', 'هاني رشاد', 60, 40, 100, 'بمأمورية', 'قسم المركبات', ''),
+    vehicle(10, 'ر ع و 8815', 'فان', 'فولكس فاجن', 'كادي', 2021, 'بنزين', 73600, 'قسم المركبات', 'كريم صابر', 300, 260, 280, 'جاهزة', 'قسم المركبات', ''),
+    vehicle(11, 'ر ع ز 1129', 'سيارة ملاكي', 'رينو', 'داستر', 2020, 'بنزين', 88700, 'إدارة الأمن', 'عبد الرحمن فؤاد', 5, 70, 55, 'جاهزة', 'إدارة الأمن', ''),
+    vehicle(12, 'ر ع ب 6620', 'فان', 'سوزوكي', 'فان', 2018, 'بنزين', 154200, 'قسم المركبات', 'شريف عادل', 240, 180, 210, 'بديلة', 'قسم المركبات', ''),
+    vehicle(13, 'ر ع ح 3377', 'أتوبيس', 'كينج لونج', 'باص', 2016, 'سولار', 265500, 'قسم المركبات', 'إبراهيم موسى', -200, 20, -40, 'معطلة بالجراج', 'قسم المركبات', 'مرشحة للتخريد'),
+    vehicle(14, 'ر ع ب 7703', 'معدة ثقيلة', 'كوماتسو', 'لودر', 2014, 'سولار', 12400, 'قسم المركبات', 'حسام الدين علي', 90, 110, 80, 'تحت الإصلاح', 'قسم المركبات', ''),
+    vehicle(15, 'ر ع ط 9944', 'أتوبيس', 'تويوتا', 'كوستر', 2019, 'سولار', 198100, 'قسم المركبات', 'وليد شعبان', 180, 150, 160, 'بمأمورية', 'قسم المركبات', '')
+  ];
+
+  var parts = [
+    { id: 1, code: 'MC-001', name: 'طقم شنبر', cat: 'الميكانيكا', unit: 'طقم', qty: 3, min: 2, price: 4200, wh: 'GENERAL' },
+    { id: 2, code: 'MC-002', name: 'سير كاتينة', cat: 'الميكانيكا', unit: 'قطعة', qty: 6, min: 4, price: 850, wh: 'GENERAL' },
+    { id: 3, code: 'MC-003', name: 'طرمبة مياه', cat: 'الميكانيكا', unit: 'قطعة', qty: 4, min: 3, price: 1250, wh: 'GENERAL' },
+    { id: 4, code: 'MC-004', name: 'طرمبة بنزين', cat: 'الميكانيكا', unit: 'قطعة', qty: 2, min: 3, price: 1900, wh: 'GENERAL' },
+    { id: 5, code: 'MC-005', name: 'فلتر زيت', cat: 'الميكانيكا', unit: 'قطعة', qty: 24, min: 10, price: 180, wh: 'GENERAL' },
+    { id: 6, code: 'MC-006', name: 'فلتر هواء', cat: 'الميكانيكا', unit: 'قطعة', qty: 15, min: 8, price: 220, wh: 'GENERAL' },
+    { id: 7, code: 'MC-007', name: 'فلتر سولار', cat: 'الميكانيكا', unit: 'قطعة', qty: 9, min: 10, price: 340, wh: 'GENERAL' },
+    { id: 8, code: 'MC-008', name: 'زيت محرك 15W40', cat: 'الميكانيكا', unit: 'لتر', qty: 80, min: 40, price: 145, wh: 'GENERAL' },
+    { id: 9, code: 'MC-009', name: 'طقم درباج', cat: 'الميكانيكا', unit: 'طقم', qty: 1, min: 2, price: 2600, wh: 'GENERAL' },
+    { id: 10, code: 'AF-001', name: 'طقم مساعدين أمامي', cat: 'العفشة والمجموعات السفلية', unit: 'طقم', qty: 5, min: 3, price: 3200, wh: 'GENERAL' },
+    { id: 11, code: 'AF-002', name: 'طقم مساعدين خلفي', cat: 'العفشة والمجموعات السفلية', unit: 'طقم', qty: 4, min: 3, price: 2900, wh: 'GENERAL' },
+    { id: 12, code: 'AF-003', name: 'بيض مقصات', cat: 'العفشة والمجموعات السفلية', unit: 'قطعة', qty: 12, min: 6, price: 420, wh: 'GENERAL' },
+    { id: 13, code: 'AF-004', name: 'تيش ميزان', cat: 'العفشة والمجموعات السفلية', unit: 'قطعة', qty: 8, min: 4, price: 380, wh: 'GENERAL' },
+    { id: 14, code: 'AF-005', name: 'طقم تيل فرامل أمامي', cat: 'العفشة والمجموعات السفلية', unit: 'طقم', qty: 10, min: 5, price: 950, wh: 'GENERAL' },
+    { id: 15, code: 'AF-006', name: 'طقم تيل فرامل خلفي', cat: 'العفشة والمجموعات السفلية', unit: 'طقم', qty: 7, min: 5, price: 880, wh: 'GENERAL' },
+    { id: 16, code: 'AF-007', name: 'طنبورة فرامل', cat: 'العفشة والمجموعات السفلية', unit: 'قطعة', qty: 2, min: 2, price: 1650, wh: 'GENERAL' },
+    { id: 17, code: 'EL-001', name: 'بطارية 70 أمبير', cat: 'الأدوات الكهربائية', unit: 'قطعة', qty: 6, min: 4, price: 3800, wh: 'GENERAL' },
+    { id: 18, code: 'EL-002', name: 'دينامو', cat: 'الأدوات الكهربائية', unit: 'قطعة', qty: 2, min: 2, price: 5400, wh: 'GENERAL' },
+    { id: 19, code: 'EL-003', name: 'مارش', cat: 'الأدوات الكهربائية', unit: 'قطعة', qty: 3, min: 2, price: 4100, wh: 'GENERAL' },
+    { id: 20, code: 'EL-004', name: 'بوجيهات', cat: 'الأدوات الكهربائية', unit: 'طقم', qty: 18, min: 10, price: 260, wh: 'GENERAL' },
+    { id: 21, code: 'EL-005', name: 'كشاف أمامي', cat: 'الأدوات الكهربائية', unit: 'قطعة', qty: 5, min: 4, price: 1450, wh: 'GENERAL' },
+    { id: 22, code: 'BD-001', name: 'رفرف أمامي', cat: 'الصاج والبدن', unit: 'قطعة', qty: 3, min: 2, price: 2200, wh: 'GENERAL' },
+    { id: 23, code: 'BD-002', name: 'إكصدام أمامي', cat: 'الصاج والبدن', unit: 'قطعة', qty: 2, min: 2, price: 2800, wh: 'GENERAL' },
+    { id: 24, code: 'BD-003', name: 'شبكة أمامية', cat: 'الصاج والبدن', unit: 'قطعة', qty: 1, min: 2, price: 1750, wh: 'GENERAL' },
+    { id: 25, code: 'AC-001', name: 'طقم إطارات 215/75 R15', cat: 'الاكسسوارات والمستهلكات', unit: 'طقم', qty: 6, min: 4, price: 9600, wh: 'GENERAL' },
+    { id: 26, code: 'AC-002', name: 'مساحات', cat: 'الاكسسوارات والمستهلكات', unit: 'طقم', qty: 20, min: 10, price: 190, wh: 'GENERAL' },
+    { id: 27, code: 'AC-003', name: 'مرايا جانبية', cat: 'الاكسسوارات والمستهلكات', unit: 'قطعة', qty: 4, min: 3, price: 620, wh: 'GENERAL' },
+    { id: 28, code: 'AC-004', name: 'فرش أرضية', cat: 'الاكسسوارات والمستهلكات', unit: 'طقم', qty: 5, min: 3, price: 780, wh: 'GENERAL' },
+    { id: 101, code: 'RS-001', name: 'محرك كامل', cat: 'مخزن رئيس القسم', unit: 'قطعة', qty: 1, min: 1, price: 68000, wh: 'ADMIN' },
+    { id: 102, code: 'RS-002', name: 'فتيس أوتوماتيك', cat: 'مخزن رئيس القسم', unit: 'قطعة', qty: 2, min: 1, price: 42000, wh: 'ADMIN' },
+    { id: 103, code: 'RS-003', name: 'طرمبة حقن', cat: 'مخزن رئيس القسم', unit: 'قطعة', qty: 1, min: 1, price: 18000, wh: 'ADMIN' },
+    { id: 104, code: 'RS-004', name: 'ضفيرة كهرباء كاملة', cat: 'مخزن رئيس القسم', unit: 'قطعة', qty: 2, min: 1, price: 9500, wh: 'ADMIN' }
+  ];
+
+  /* لائحة الأعمار الافتراضية — تُضبط من شاشة محرك القواعد */
+  var lifespans = {
+    5: { mode: 'km', value: 10000 }, 8: { mode: 'km', value: 10000 },
+    6: { mode: 'km', value: 20000 }, 7: { mode: 'km', value: 15000 },
+    14: { mode: 'km', value: 30000 }, 15: { mode: 'km', value: 45000 },
+    17: { mode: 'months', value: 24 }, 25: { mode: 'km', value: 45000 },
+    2: { mode: 'km', value: 60000 }, 26: { mode: 'months', value: 12 },
+    20: { mode: 'km', value: 40000 }, 3: { mode: 'km', value: 80000 },
+    18: { mode: 'km', value: 100000 }, 19: { mode: 'km', value: 90000 },
+    21: { mode: 'months', value: 36 }, 27: { mode: 'months', value: 48 },
+    10: { mode: 'km', value: 70000 }, 11: { mode: 'km', value: 70000 },
+    12: { mode: 'km', value: 50000 }, 13: { mode: 'km', value: 50000 },
+    16: { mode: 'km', value: 60000 }, 1: { mode: 'km', value: 150000 },
+    4: { mode: 'km', value: 120000 }, 9: { mode: 'km', value: 100000 },
+    22: { mode: 'months', value: 60 }, 23: { mode: 'months', value: 60 },
+    24: { mode: 'months', value: 60 }, 28: { mode: 'months', value: 48 }
+  };
+
+  var movements = [
+    { id: 1, date: d(-4), type: 'منصرف', partId: 8, qty: 6, vehicleId: 1, docNo: 'إذن صرف 1042', ledger: 'دفتر 12 / صفحة 34', odo: 80320, by: 'بلوكامين العهدة', note: 'تغيير زيت دوري' },
+    { id: 2, date: d(-4), type: 'منصرف', partId: 5, qty: 1, vehicleId: 1, docNo: 'إذن صرف 1042', ledger: 'دفتر 12 / صفحة 34', odo: 80320, by: 'بلوكامين العهدة', note: 'مع تغيير الزيت' },
+    { id: 3, date: d(-32), type: 'منصرف', partId: 14, qty: 1, vehicleId: 1, docNo: 'إذن صرف 1021', ledger: 'دفتر 12 / صفحة 28', odo: 71600, by: 'بلوكامين العهدة', note: 'تيل فرامل' },
+    { id: 4, date: d(-18), type: 'وارد', partId: 5, qty: 20, vehicleId: null, docNo: 'إذن توريد 318', ledger: 'دفتر 11 / صفحة 12', odo: null, by: 'بلوكامين العهدة', note: 'توريد من المخزن العام' },
+    { id: 5, date: d(-25), type: 'منصرف', partId: 17, qty: 1, vehicleId: 3, docNo: 'إذن صرف 1030', ledger: 'دفتر 12 / صفحة 30', odo: 92100, by: 'بلوكامين العهدة', note: 'بطارية جديدة' },
+    { id: 6, date: d(-60), type: 'منصرف', partId: 25, qty: 1, vehicleId: 9, docNo: 'إذن صرف 1005', ledger: 'دفتر 11 / صفحة 41', odo: 158900, by: 'بلوكامين العهدة', note: 'إطارات خلفية' },
+    { id: 7, date: d(-12), type: 'منصرف', partId: 2, qty: 1, vehicleId: 8, docNo: 'إذن صرف 1036', ledger: 'دفتر 12 / صفحة 31', odo: 276200, by: 'بلوكامين العهدة', note: 'سير كاتينة' },
+    { id: 8, date: d(-9), type: 'مرتجع', partId: 21, qty: 1, vehicleId: 4, docNo: 'إذن ارتجاع 077', ledger: 'دفتر 12 / صفحة 22', odo: null, by: 'بلوكامين العهدة', note: 'كشاف غير مطابق' },
+    { id: 9, date: d(-45), type: 'منصرف', partId: 6, qty: 2, vehicleId: 4, docNo: 'إذن صرف 1012', ledger: 'دفتر 11 / صفحة 48', odo: 198400, by: 'بلوكامين العهدة', note: '' },
+    { id: 10, date: d(-70), type: 'منصرف', partId: 15, qty: 1, vehicleId: 12, docNo: 'إذن صرف 998', ledger: 'دفتر 11 / صفحة 36', odo: 141000, by: 'بلوكامين العهدة', note: '' },
+    { id: 11, date: d(-5), type: 'وارد', partId: 8, qty: 40, vehicleId: null, docNo: 'إذن توريد 322', ledger: 'دفتر 12 / صفحة 2', odo: null, by: 'بلوكامين العهدة', note: 'توريد زيت' },
+    { id: 12, date: d(-3), type: 'منصرف', partId: 26, qty: 2, vehicleId: 10, docNo: 'إذن صرف 1040', ledger: 'دفتر 12 / صفحة 33', odo: 72100, by: 'بلوكامين العهدة', note: 'مساحات' }
+  ];
+
+  var permits = [
+    { id: 1, vehicleId: 6, no: 'TS-2026-014', from: d(-70), to: d(20), by: 'بلوكامين الرصد', note: 'تصريح سير مؤقت لانتهاء الرخصة' },
+    { id: 2, vehicleId: 2, no: 'TS-2026-006', from: d(-95), to: d(-5), by: 'بلوكامين الرصد', note: 'انتهى التصريح — الحظر عاد' }
+  ];
+
+  var missions = [
+    { id: 1, date: T, vehicleId: 9, driver: 'هاني رشاد', route: 'الغردقة — رأس غارب', ledger: 'دفتر 14 / صفحة 3', status: 'مفتوحة', by: 'بلوكامين الرصد' },
+    { id: 2, date: T, vehicleId: 5, driver: 'رمضان حسن', route: 'الغردقة — سفاجا', ledger: '', status: 'مفتوحة', by: 'بلوكامين الرصد' },
+    { id: 3, date: d(-1), vehicleId: 15, driver: 'وليد شعبان', route: 'الغردقة — القصير', ledger: 'دفتر 14 / صفحة 1', status: 'مغلقة', by: 'بلوكامين الرصد' },
+    { id: 4, date: d(-2), vehicleId: 1, driver: 'محمود سيد', route: 'ديوان المديرية — ميناء سفاجا', ledger: 'دفتر 13 / صفحة 44', status: 'مغلقة', by: 'بلوكامين الرصد' },
+    { id: 5, date: d(-3), vehicleId: 3, driver: 'مصطفى كامل', route: 'الغردقة — مرسى علم', ledger: 'دفتر 13 / صفحة 40', status: 'مغلقة', by: 'بلوكامين الرصد' }
+  ];
+
+  var repairRequests = [
+    { id: 1, date: d(-1), vehicleId: 1, partId: 8, verdict: 'لا تستحق', status: 'مرفوض', reason: 'لم يستوفِ العمر الافتراضي', by: 'بلوكامين الرصد' },
+    { id: 2, date: d(-2), vehicleId: 3, partId: 14, verdict: 'تستحق', status: 'أمر صرف صادر', reason: '', by: 'بلوكامين الرصد' }
+  ];
+
+  var reserveRequests = [
+    { id: 1, date: d(-1), kind: 'صرف', partId: 103, qty: 1, vehicleId: 8, by: 'بلوكامين العهدة', status: 'في انتظار اعتماد رئيس القسم', note: 'لوري أكتروس — ورشة' },
+    { id: 2, date: d(-6), kind: 'إضافة', partId: 104, qty: 1, vehicleId: null, by: 'بلوكامين العهدة', status: 'معتمد', note: 'ضفيرة احتياطية' }
+  ];
+
+  var archive = [
+    { id: 1, docNo: 'DOC-2026-118', entity: 'الإدارة العامة للمرور', date: d(-20), subject: 'كتاب دوري بشأن تجديد التراخيص إلكترونيًا', ledger: 'دفتر 9 / صفحة 12', fileName: 'كتاب-دوري-التراخيص.pdf', type: 'كتاب دوري' },
+    { id: 2, docNo: 'DOC-2026-119', entity: 'مديرية أمن البحر الأحمر', date: d(-14), subject: 'إشارة بشأن حصر السيارات المعطلة بالجراج', ledger: 'دفتر 9 / صفحة 15', fileName: 'إشارة-حصر-المعطلة.pdf', type: 'إشارة' },
+    { id: 3, docNo: 'DOC-2026-120', entity: 'إدارة المركبات — الوزارة', date: d(-40), subject: 'مكتبة فنية: دليل صيانة اللوري مرسيدس أكتروس', ledger: 'دفتر 8 / صفحة 4', fileName: 'دليل-صيانة-أكتروس.pdf', type: 'مكتبة فنية' },
+    { id: 4, docNo: 'DOC-2026-121', entity: 'قسم المركبات', date: d(-8), subject: 'محضر فحص فني للسيارة ر ع ب 1187', ledger: 'دفتر 9 / صفحة 20', fileName: 'محضر-فحص-1187.pdf', type: 'محضر' }
+  ];
+
+  var statements = [
+    { id: 1, supplier: 'شركة النيل لقطع الغيار', ref: 'استمارة 4471', amount: 18400, status: 'PAID', date: d(-12), by: 'بلوكامين الرصد' },
+    { id: 2, supplier: 'مؤسسة البحر الأحمر للإطارات', ref: 'استمارة 4480', amount: 28800, status: 'PENDING', date: d(-6), by: 'بلوكامين الرصد' },
+    { id: 3, supplier: 'ورشة الأمانة للصيانة', ref: 'استمارة 4483', amount: 9500, status: 'PAID', date: d(-3), by: 'بلوكامين الرصد' },
+    { id: 4, supplier: 'شركة الزيوت المصرية', ref: 'استمارة 4488', amount: 6300, status: 'PENDING', date: d(-1), by: 'بلوكامين الرصد' }
+  ];
+
+  var expenses = [
+    { id: 1, date: d(-15), kind: 'قطع غيار خارجية', amount: 42000, note: 'قطع غيار غير متوفرة بالمخزن — لوري 6612' },
+    { id: 2, date: d(-9), kind: 'مصنعيات', amount: 14500, note: 'تصنيع أجزاء صاج' },
+    { id: 3, date: d(-5), kind: 'صيانة طارئة', amount: 8700, note: 'عطل طريق — كوستر 9944' },
+    { id: 4, date: d(-2), kind: 'مشتريات', amount: 23500, note: 'مستلزمات ورشة' }
+  ];
+
+  var audit = [
+    { id: 1, at: d(-1) + ' 09:14', user: 'بلوكامين الرصد', action: 'تأشير قطعة', detail: 'ر ع ب 4521 — زيت محرك 15W40: «لا تستحق» (لم يستوفِ العمر الافتراضي)' },
+    { id: 2, at: d(-2) + ' 11:02', user: 'رئيس القسم', action: 'اعتماد طلب مخزن خاص', detail: 'طلب إضافة ضفيرة كهرباء كاملة — معتمد' },
+    { id: 3, at: d(-3) + ' 13:40', user: 'بلوكامين الرصد', action: 'إصدار تصريح سير', detail: 'ر ع د 2201 — تصريح TS-2026-014' }
+  ];
+
+  global.SEED = {
+    vehicles: vehicles, parts: parts, lifespans: lifespans, movements: movements,
+    permits: permits, missions: missions, repairRequests: repairRequests,
+    reserveRequests: reserveRequests, archive: archive, statements: statements,
+    expenses: expenses, audit: audit,
+    finance: { state: 'LOCKED', mode: null, until: null, requested: false, requestedAt: null },
+    seq: 1000
+  };
+})(window);
+
+</script>
+<script>
+/* المحرك: الحالة، الصلاحيات، قواعد العمل، الإجراءات */
+(function (global) {
+  'use strict';
+  var LS = 'fleet_demo_v1';
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function today() { var x = new Date(); return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()); }
+  function nowTime() { var x = new Date(); return pad(x.getHours()) + ':' + pad(x.getMinutes()); }
+  function daysTo(ds) {
+    if (!ds) return null;
+    var a = new Date(today() + 'T00:00:00'), b = new Date(ds + 'T00:00:00');
+    return Math.round((b - a) / 86400000);
+  }
+  function monthsBetween(from, to) {
+    var a = new Date(from + 'T00:00:00'), b = new Date(to + 'T00:00:00');
+    var m = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
+    if (b.getDate() < a.getDate()) m -= 1;
+    return m;
+  }
+  function arDate(ds) { if (!ds) return '—'; var p = ds.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+  function money(n) { return fmt(Math.round(n)) + ' ج.م'; }
+
+  var ROLES = {
+    admin: { key: 'admin', name: 'رئيس القسم', en: 'Admin', desc: 'تحكم كامل — اعتماد، مالية، سجل' },
+    ops: { key: 'ops', name: 'بلوكامين الرصد', en: 'Operations', desc: 'تشغيل، رصد، تصاريح، تأشير' },
+    inv: { key: 'inv', name: 'بلوكامين العهدة والصرف', en: 'Inventory', desc: 'مخزن عام، عهدة، أرشيف' }
+  };
+
+  /* مصفوفة الصلاحيات — مطابقة لمصفوفة RBAC في الكراسة (صفحة ٢-٣) */
+  var SCREENS = [
+    { id: 'dash', group: 'التشغيل', name: 'لوحة القوة والتنبيهات الحية', icon: '📊',
+      access: { admin: 'full', ops: 'limited', inv: 'limited' },
+      note: { admin: 'رؤية تجميعية حية + اعتماد', ops: 'رؤية السيارات المتاحة/البديلة', inv: 'فرز وتحليل الجهات' } },
+    { id: 'missions', group: 'التشغيل', name: 'يوميات التشغيل والمأموريات', icon: '🛣️',
+      access: { admin: 'limited', ops: 'full', inv: 'blocked' },
+      note: { admin: 'اطلاع وتلقي تنبيهات التعديل', ops: 'إدخال سريع (لسيارات القسم فقط)', inv: 'محجوب' } },
+    { id: 'licenses', group: 'التشغيل', name: 'التراخيص وتصاريح السير', icon: '🎫',
+      access: { admin: 'limited', ops: 'full', inv: 'limited' },
+      note: { admin: 'متابعة تنبيهات الحظر', ops: 'إصدار وتنسيق تصاريح السير المؤقتة', inv: 'متابعة تنبيه التراخيص' } },
+    { id: 'fleet', group: 'الأسطول', name: 'القوة المديرية ونقل التبعية', icon: '🚚',
+      access: { admin: 'full', ops: 'blocked', inv: 'limited' },
+      note: { admin: 'صلاحية حصرية لنقل التبعية', ops: 'محجوب', inv: 'فرز وقراءة' } },
+    { id: 'history', group: 'الأسطول', name: 'التاريخ الفني ولائحة الأعمار', icon: '⚙️',
+      access: { admin: 'full', ops: 'full', inv: 'blocked' },
+      note: { admin: 'ضبط لائحة الأعمار والبت', ops: 'مراجعة التاريخ والتأشير بالاستحقاق', inv: 'محجوب' } },
+    { id: 'store', group: 'المخازن', name: 'المخزن الاستراتيجي العام', icon: '📦',
+      access: { admin: 'limited', ops: 'limited', inv: 'full' },
+      note: { admin: 'رؤية الرصيد وحد الأمان', ops: 'رؤية التوفر (متوفر/غير متوفر)', inv: 'إدخال الوارد والمنصرف وتنفيذ الصرف' } },
+    { id: 'reserve', group: 'المخازن', name: 'المخزن الخاص برئيس القسم', icon: '🔒',
+      access: { admin: 'full', ops: 'blocked', inv: 'full' },
+      note: { admin: 'اعتماد حصري (Approve/Reject)', ops: 'محجوب ومخفي تمامًا', inv: 'إدخال وتنسيق طلبات صرف/إضافة' } },
+    { id: 'statements', group: 'المالي', name: 'استمارات وميزانيات الموردين', icon: '💳',
+      access: { admin: 'full', ops: 'full', inv: 'blocked' },
+      note: { admin: 'منح إذن الفتح والاطلاع', ops: 'إدخال ومتابعة (بإذن مؤقت من الأدمن)', inv: 'محجوب (مالي)' } },
+    { id: 'expenses', group: 'المالي', name: 'مصروفات ونثريات القسم', icon: '🧮',
+      access: { admin: 'full', ops: 'blocked', inv: 'blocked' },
+      note: { admin: 'إدخال واطلاع حصري للرئيس', ops: 'محجوب تمامًا', inv: 'محجوب (مالي)' } },
+    { id: 'archive', group: 'المكتبة', name: 'الأرشيف الرقمي والإشارات', icon: '🗄️',
+      access: { admin: 'limited', ops: 'full', inv: 'limited' },
+      note: { admin: 'اطلاع', ops: 'رفع المكتبات والكتب الدورية', inv: 'فرز وقراءة' } },
+    { id: 'audit', group: 'المكتبة', name: 'سجل تتبع الإجراءات', icon: '📜',
+      access: { admin: 'full', ops: 'blocked', inv: 'blocked' },
+      note: { admin: 'اطلاع كامل', ops: 'محجوب', inv: 'محجوب' } }
+  ];
+
+  function can(role, screen) {
+    var s = SCREENS.filter(function (x) { return x.id === screen; })[0];
+    if (!s) return 'blocked';
+    return s.access[role] || 'blocked';
+  }
+
+  var S = null;
+  function load() {
+    try {
+      var raw = localStorage.getItem(LS);
+      if (raw) { S = JSON.parse(raw); return S; }
+    } catch (e) { }
+    S = clone(global.SEED);
+    S.ui = { role: 'admin', screen: 'dash' };
+    save();
+    return S;
+  }
+  function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { } }
+  function reset() { localStorage.removeItem(LS); S = clone(global.SEED); S.ui = { role: 'admin', screen: 'dash' }; save(); }
+
+  function nextId(arr) { return arr.reduce(function (m, x) { return Math.max(m, x.id); }, 0) + 1; }
+  function vehicle(id) { return S.vehicles.filter(function (v) { return v.id === id; })[0]; }
+  function part(id) { return S.parts.filter(function (p) { return p.id === id; })[0]; }
+
+  function log(action, detail) {
+    S.audit.unshift({ id: nextId(S.audit), at: today() + ' ' + nowTime(), user: ROLES[S.ui.role].name, action: action, detail: detail });
+    if (S.audit.length > 300) S.audit.pop();
+  }
+
+  /* ---------- قواعد العمل ---------- */
+  function activePermit(vid) {
+    var t = today();
+    return S.permits.filter(function (p) { return p.vehicleId === vid && p.to >= t; })
+      .sort(function (a, b) { return b.to.localeCompare(a.to); })[0] || null;
+  }
+  function licenseExpired(v) { return v.licenseExpiry < today(); }
+  function isLocked(v) { return licenseExpired(v) && !activePermit(v.id); }
+  function effStatus(v) { return isLocked(v) ? 'محتجزة — رخصة منتهية' : v.status; }
+  function lastIssue(vid, pid) {
+    return S.movements.filter(function (m) { return m.type === 'منصرف' && m.partId === pid && m.vehicleId === vid; })
+      .sort(function (a, b) { return b.date.localeCompare(a.date); })[0] || null;
+  }
+  function lifespan(pid) { return S.lifespans[pid] || null; }
+
+  /* قاعدة ١: مطابقة الصرف مع لائحة الأعمار */
+  function eligibility(vid, pid) {
+    var v = vehicle(vid), p = part(pid), ls = lifespan(pid), last = lastIssue(vid, pid);
+    if (!v || !p) return { ok: false, msg: 'بيانات غير مكتملة' };
+    if (!last) return { ok: true, msg: 'لا يوجد صرف سابق لهذه القطعة على هذه السيارة — الصرف متاح', last: null, ls: ls };
+    if (!ls) return { ok: true, msg: 'لا يوجد عمر افتراضي مسجل لهذه القطعة', last: last, ls: null };
+    if (ls.mode === 'km') {
+      var used = (v.odometer || 0) - (last.odo || 0);
+      var ok = used >= ls.value;
+      return { ok: ok, last: last, ls: ls, used: used, required: ls.value,
+        msg: ok
+          ? 'الفرق ' + fmt(used) + ' كم ≥ العمر الافتراضي ' + fmt(ls.value) + ' كم'
+          : 'آخر صرف ' + arDate(last.date) + ' على عداد ' + fmt(last.odo) + ' كم — الفرق ' + fmt(used) + ' كم فقط، والعمر الافتراضي ' + fmt(ls.value) + ' كم' };
+    }
+    var months = monthsBetween(last.date, today());
+    var ok2 = months >= ls.value;
+    return { ok: ok2, last: last, ls: ls, used: months, required: ls.value,
+      msg: ok2
+        ? 'مضى ' + months + ' شهرًا ≥ العمر الافتراضي ' + ls.value + ' شهر'
+        : 'آخر صرف ' + arDate(last.date) + ' — مضى ' + months + ' شهرًا فقط، والعمر الافتراضي ' + ls.value + ' شهر' };
+  }
+
+  /* قاعدة ٣: عزل المخزن الخاص */
+  function partsFor(role) {
+    if (role === 'inv') return S.parts.filter(function (p) { return p.wh === 'GENERAL'; });
+    return S.parts.slice();
+  }
+
+  /* قاعدة ٤: الصمام المالي */
+  function financeState() {
+    var f = S.finance;
+    if (f.state === 'UNLOCKED' && f.until && new Date(f.until).getTime() <= Date.now()) {
+      f.state = 'LOCKED'; f.mode = null; f.until = null; save();
+    }
+    return f;
+  }
+
+  /* ---------- التنبيهات ---------- */
+  function notifications() {
+    var out = [], t = today();
+    S.vehicles.forEach(function (v) {
+      if (isLocked(v)) out.push({ sev: 'red', icon: '⛔', title: 'حظر سير — ' + v.plate, body: 'رخصة منتهية (' + arDate(v.licenseExpiry) + ') ولا يوجد تصريح سير ساري. السيارة محتجزة ومخفية من قائمة المأموريات.', to: 'licenses' });
+      else if (daysTo(v.licenseExpiry) >= 0 && daysTo(v.licenseExpiry) <= 7) out.push({ sev: 'amber', icon: '🟡', title: 'رخصة تنتهي خلال ' + daysTo(v.licenseExpiry) + ' يوم — ' + v.plate, body: 'تاريخ الانتهاء ' + arDate(v.licenseExpiry) + '. يلزم بدء إجراءات التجديد الورقي.', to: 'licenses' });
+      else if (daysTo(v.licenseExpiry) > 7 && daysTo(v.licenseExpiry) <= 30) out.push({ sev: 'amber', icon: '🟡', title: 'رخصة تنتهي خلال ' + daysTo(v.licenseExpiry) + ' يوم — ' + v.plate, body: 'تنبيه الـ٣٠ يومًا قبل انتهاء الترخيص.', to: 'licenses' });
+    });
+    S.permits.forEach(function (p) {
+      var dd = daysTo(p.to);
+      if (dd >= 0 && dd <= 7) out.push({ sev: 'amber', icon: '🎫', title: 'تصريح سير ينتهي خلال ' + dd + ' يوم — ' + vehicle(p.vehicleId).plate, body: 'تصريح ' + p.no + ' ينتهي ' + arDate(p.to) + '. بعدها يعود الحظر تلقائيًا.', to: 'licenses' });
+    });
+    S.parts.filter(function (p) { return p.wh === 'GENERAL' && p.qty <= p.min; }).forEach(function (p) {
+      out.push({ sev: 'amber', icon: '📦', title: 'وصل حد الأمان — ' + p.name, body: 'الرصيد ' + p.qty + ' ' + p.unit + ' وحد الأمان ' + p.min + '.', to: 'store' });
+    });
+    S.reserveRequests.filter(function (r) { return r.status.indexOf('انتظار') >= 0; }).forEach(function (r) {
+      out.push({ sev: 'purple', icon: '🔒', title: 'طلب على المخزن الخاص بانتظار الاعتماد', body: (r.kind === 'صرف' ? 'صرف ' : 'إضافة ') + part(r.partId).name + ' — ' + ROLES.inv.name, to: 'reserve' });
+    });
+    S.repairRequests.filter(function (r) { return r.status === 'مرفوض'; }).forEach(function (r) {
+      out.push({ sev: 'red', icon: '🔴', title: 'استحقاق مبكر مرفوض — ' + vehicle(r.vehicleId).plate, body: part(r.partId).name + ': ' + r.reason, to: 'history' });
+    });
+    if (S.finance.requested && S.finance.state !== 'UNLOCKED') out.push({ sev: 'purple', icon: '💳', title: 'طلب فتح الشاشة المالية', body: 'بلوكامين الرصد يطلب فتح شاشة الاستمارات — يحتاج قرارك.', to: 'statements' });
+    if (financeState().state === 'UNLOCKED') out.push({ sev: 'blue', icon: '🔓', title: 'الشاشة المالية مفتوحة مؤقتًا', body: 'الوضع: ' + (S.finance.mode === 'edit' ? 'تحرير وإضافة' : 'اطلاع فقط') + ' — تُقفل تلقائيًا ' + new Date(S.finance.until).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + '.', to: 'statements' });
+    S.archive.slice(0, 2).forEach(function (a) {
+      out.push({ sev: 'blue', icon: '🗄️', title: 'أرشيف رقمي — ' + a.type, body: a.subject, to: 'archive' });
+    });
+    return out;
+  }
+
+  /* ---------- إجراءات ---------- */
+  var A = {};
+
+  A.setRole = function (r) { S.ui.role = r; save(); };
+  A.go = function (id) { S.ui.screen = id; save(); };
+
+  A.addMission = function (data) {
+    var v = vehicle(Number(data.vehicleId));
+    if (!v) return { ok: false, msg: 'اختر سيارة' };
+    if (isLocked(v)) return { ok: false, msg: 'السيارة محتجزة — رخصة منتهية بدون تصريح سير. لا يمكن فتح مأمورية لها.' };
+    S.missions.unshift({ id: nextId(S.missions), date: today(), vehicleId: v.id, driver: data.driver, route: data.route, ledger: data.ledger || '', status: 'مفتوحة', by: ROLES[S.ui.role].name });
+    v.status = 'بمأمورية';
+    log('فتح مأمورية', v.plate + ' — ' + data.driver + ' — ' + data.route);
+    save();
+    return { ok: true, msg: 'تم فتح المأمورية وحفظ خروج السيارة فورًا.' };
+  };
+
+  A.closeMission = function (id) {
+    var m = S.missions.filter(function (x) { return x.id === id; })[0];
+    if (!m) return { ok: false };
+    m.status = 'مغلقة';
+    var v = vehicle(m.vehicleId); if (v && v.status === 'بمأمورية') v.status = 'جاهزة';
+    log('إغلاق مأمورية', vehicle(m.vehicleId).plate + ' — عودة السيارة');
+    save(); return { ok: true, msg: 'تم إغلاق المأمورية وإرجاع السيارة للجاهزية.' };
+  };
+
+  A.editMission = function (id, field, value) {
+    var m = S.missions.filter(function (x) { return x.id === id; })[0];
+    if (!m) return { ok: false };
+    var before = m[field]; m[field] = value;
+    log('تعديل مأمورية', vehicle(m.vehicleId).plate + ' — ' + (field === 'driver' ? 'السائق' : 'خط السير') + ': «' + before + '» ← «' + value + '» (تنبيه لرئيس القسم)');
+    save(); return { ok: true, msg: 'تم التعديل وأُرسل تنبيه فوري لرئيس القسم.' };
+  };
+
+  A.issuePermit = function (data) {
+    var v = vehicle(Number(data.vehicleId));
+    if (!v) return { ok: false, msg: 'اختر سيارة' };
+    if (!data.no || !data.to) return { ok: false, msg: 'رقم التصريح وتاريخ الانتهاء إلزاميان' };
+    if (data.to < today()) return { ok: false, msg: 'تاريخ انتهاء التصريح في الماضي — لن يرفع الحظر' };
+    S.permits.unshift({ id: nextId(S.permits), vehicleId: v.id, no: data.no, from: today(), to: data.to, by: ROLES[S.ui.role].name, note: data.note || '' });
+    log('إصدار تصريح سير', v.plate + ' — تصريح ' + data.no + ' حتى ' + arDate(data.to) + ' (رفع الحظر آليًا)');
+    save();
+    return { ok: true, msg: 'تم تسجيل التصريح — رُفع الحظر فورًا وعادت ' + v.plate + ' إلى قائمة السيارات الجاهزة، وبدأ عدّاد انتهاء التصريح.' };
+  };
+
+  /* قاعدة ١: طلب صرف/تأشير من الرصد */
+  A.tagRepair = function (data) {
+    var v = vehicle(Number(data.vehicleId)), p = part(Number(data.partId));
+    if (!v || !p) return { ok: false, msg: 'اختر السيارة والقطعة' };
+    var e = eligibility(v.id, p.id);
+    if (!e.ok) {
+      S.repairRequests.unshift({ id: nextId(S.repairRequests), date: today(), vehicleId: v.id, partId: p.id, verdict: 'لا تستحق', status: 'مرفوض', reason: e.msg, by: ROLES[S.ui.role].name });
+      log('حظر استحقاق مبكر', v.plate + ' — ' + p.name + ': ' + e.msg);
+      save();
+      return { ok: false, early: true, msg: '🚫 استحقاق مبكر: ' + e.msg + '. رُفض الطلب تلقائيًا وأُرسل تنبيه أحمر لرئيس القسم.' };
+    }
+    var available = p.qty > 0;
+    S.repairRequests.unshift({ id: nextId(S.repairRequests), date: today(), vehicleId: v.id, partId: p.id, verdict: 'تستحق', status: available ? 'أمر صرف صادر' : 'مُدرج في جدول الاحتياجات', reason: e.msg, by: ROLES[S.ui.role].name });
+    log('تأشير قطعة', v.plate + ' — ' + p.name + ': تستحق — ' + (available ? 'متوفرة: أُنشئ إذن صرف آلي' : 'غير متوفرة: أُدرجت في جدول الاحتياجات'));
+    save();
+    return { ok: true, msg: available
+      ? '✅ «تستحق» — القطعة متوفرة بالمخزن العام، وأُنشئ إذن صرف آلي في شاشة العهدة.'
+      : '✅ «تستحق» — القطعة غير متوفرة بالمخزن العام، وأُدرجت آليًا في جدول الاحتياجات.' };
+  };
+
+  A.tagReject = function (vid, pid) {
+    var v = vehicle(vid), p = part(pid);
+    if (!v || !p) return { ok: false, msg: 'اختر السيارة والقطعة' };
+    S.repairRequests.unshift({ id: nextId(S.repairRequests), date: today(), vehicleId: v.id, partId: p.id, verdict: 'لا تستحق', status: 'مرفوض', reason: 'رفض يدوي من بلوكامين الرصد (تأشير «لا تستحق»)', by: ROLES[S.ui.role].name });
+    log('تأشير قطعة', v.plate + ' — ' + p.name + ': «لا تستحق» (رفض يدوي)');
+    save();
+    return { ok: true, msg: 'تم التأشير بـ«لا تستحق» — لن يُصدر إذن صرف لهذه القطعة على هذه السيارة.' };
+  };
+
+  A.addMovement = function (data) {
+    var p = part(Number(data.partId));
+    if (!p) return { ok: false, msg: 'اختر القطعة' };
+    if (p.wh === 'ADMIN' && S.ui.role === 'inv') return { ok: false, msg: 'محجوب — لا تملك صلاحية على المخزن الخاص.' };
+    var qty = Number(data.qty);
+    if (!qty || qty <= 0) return { ok: false, msg: 'أدخل كمية صحيحة' };
+    if (data.type === 'منصرف' && qty > p.qty) return { ok: false, msg: 'الرصيد لا يكفي (' + p.qty + ' ' + p.unit + ')' };
+    var v = data.vehicleId ? vehicle(Number(data.vehicleId)) : null;
+    if (data.type === 'منصرف') p.qty -= qty; else p.qty += qty;
+    S.movements.unshift({ id: nextId(S.movements), date: today(), type: data.type, partId: p.id, qty: qty, vehicleId: v ? v.id : null, docNo: data.docNo || '', ledger: data.ledger || '', odo: v ? v.odometer : null, by: ROLES[S.ui.role].name, note: data.note || '' });
+    log('حركة مخزن', data.type + ' — ' + p.name + ' × ' + qty + (v ? ' → ' + v.plate : '') + ' — ' + (data.docNo || 'بدون إذن'));
+    save(); return { ok: true, msg: 'تم تسجيل الحركة (' + data.type + ') وتحديث الرصيد إلى ' + p.qty + ' ' + p.unit + '.' };
+  };
+
+  A.requestReserve = function (data) {
+    var p = part(Number(data.partId));
+    if (!p) return { ok: false, msg: 'اختر الصنف' };
+    S.reserveRequests.unshift({ id: nextId(S.reserveRequests), date: today(), kind: data.kind, partId: p.id, qty: Number(data.qty) || 1, vehicleId: data.vehicleId ? Number(data.vehicleId) : null, by: ROLES[S.ui.role].name, status: 'في انتظار اعتماد رئيس القسم', note: data.note || '' });
+    log('طلب على المخزن الخاص', data.kind + ' — ' + p.name + ' (بانتظار اعتماد رئيس القسم)');
+    save(); return { ok: true, msg: 'تم تسجيل الطلب بحالة «في انتظار اعتماد رئيس القسم».' };
+  };
+
+  A.decideReserve = function (id, approve) {
+    var r = S.reserveRequests.filter(function (x) { return x.id === id; })[0];
+    if (!r) return { ok: false };
+    r.status = approve ? 'معتمد' : 'مرفوض';
+    if (approve) {
+      var p = part(r.partId);
+      if (r.kind === 'صرف') { p.qty = Math.max(0, p.qty - r.qty); }
+      else { p.qty += r.qty; }
+    }
+    log(approve ? 'اعتماد مخزن خاص' : 'رفض مخزن خاص', part(r.partId).name + ' × ' + r.qty);
+    save(); return { ok: true, msg: approve ? 'تم الاعتماد وتحديث رصيد المخزن الخاص.' : 'تم الرفض.' };
+  };
+
+  /* الصمام المالي */
+  A.requestFinance = function () {
+    S.finance.requested = true; S.finance.requestedAt = new Date().toISOString();
+    log('طلب فتح الشاشة المالية', 'بلوكامين الرصد طلب فتح شاشة الاستمارات');
+    save(); return { ok: true, msg: 'أُرسل الطلب إلى رئيس القسم — الشاشة ستبقى مقفلة حتى يصلك القرار.' };
+  };
+  A.grantFinance = function (mode, minutes) {
+    if (mode === 'reject') {
+      S.finance = { state: 'LOCKED', mode: null, until: null, requested: false, requestedAt: null };
+      log('رفض فتح الشاشة المالية', 'رفض رئيس القسم الطلب');
+      save(); return { ok: true, msg: 'تم رفض الطلب — الشاشة تبقى مقفلة.' };
+    }
+    S.finance = { state: 'UNLOCKED', mode: mode, until: new Date(Date.now() + minutes * 60000).toISOString(), requested: false, requestedAt: null, grantedBy: ROLES.admin.name, minutes: minutes };
+    log('فتح الشاشة المالية', (mode === 'edit' ? 'تحرير وإضافة' : 'اطلاع فقط') + ' — مهلة ' + minutes + ' دقيقة');
+    save(); return { ok: true, msg: 'تم منح الإذن: ' + (mode === 'edit' ? 'تحرير وإضافة' : 'اطلاع فقط') + ' لمدة ' + minutes + ' دقيقة.' };
+  };
+  A.lockFinance = function () {
+    S.finance = { state: 'LOCKED', mode: null, until: null, requested: false, requestedAt: null };
+    log('قفل الشاشة المالية', 'قفل يدوي/آلي بعد انتهاء المهلة'); save(); return { ok: true, msg: 'تم قفل الشاشة المالية.' };
+  };
+
+  A.addStatement = function (data) {
+    var f = financeState();
+    if (f.state !== 'UNLOCKED') return { ok: false, msg: 'الشاشة مقفلة — اطلب إذن الفتح من رئيس القسم.' };
+    if (S.ui.role === 'ops' && f.mode !== 'edit') return { ok: false, msg: 'الإذن الممنوح للاطلاع فقط — لا يمكن الإدخال.' };
+    if (!data.supplier || !data.amount) return { ok: false, msg: 'اسم المورد وقيمة المبلغ إلزاميان' };
+    S.statements.unshift({ id: nextId(S.statements), supplier: data.supplier, ref: data.ref || '', amount: Number(data.amount), status: data.status || 'PENDING', date: today(), by: ROLES[S.ui.role].name });
+    log('إدخال استمارة مورد', data.supplier + ' — ' + money(data.amount) + ' — ' + (data.status === 'PAID' ? 'منصرف' : 'معلق'));
+    save(); return { ok: true, msg: 'تم تسجيل الاستمارة وتحديث شريط الملخص.' };
+  };
+
+  A.toggleStatement = function (id) {
+    var s = S.statements.filter(function (x) { return x.id === id; })[0];
+    if (!s) return { ok: false };
+    var f = financeState();
+    if (f.state !== 'UNLOCKED' || (S.ui.role === 'ops' && f.mode !== 'edit')) return { ok: false, msg: 'لا تملك إذن التحرير.' };
+    s.status = s.status === 'PAID' ? 'PENDING' : 'PAID';
+    log('تعديل حالة استمارة', s.supplier + ' → ' + (s.status === 'PAID' ? 'منصرف' : 'معلق'));
+    save(); return { ok: true, msg: 'تم تحديث الحالة.' };
+  };
+
+  A.addExpense = function (data) {
+    if (S.ui.role !== 'admin') return { ok: false, msg: 'محجوب — إدخال المصروفات حصري لرئيس القسم.' };
+    if (!data.amount) return { ok: false, msg: 'أدخل قيمة المبلغ' };
+    S.expenses.unshift({ id: nextId(S.expenses), date: data.date || today(), kind: data.kind, amount: Number(data.amount), note: data.note || '' });
+    log('إدخال مصروف قسم', data.kind + ' — ' + money(data.amount));
+    save(); return { ok: true, msg: 'تم تسجيل المصروف.' };
+  };
+
+  A.addArchive = function (data) {
+    if (!data.docNo || !data.subject) return { ok: false, msg: 'رقم الوثيقة والموضوع إلزاميان' };
+    S.archive.unshift({ id: nextId(S.archive), docNo: data.docNo, entity: data.entity || '', date: data.date || today(), subject: data.subject, ledger: data.ledger || '', fileName: data.fileName || '', type: data.type || 'إشارة' });
+    log('رفع وثيقة للأرشيف', data.docNo + ' — ' + data.subject);
+    save(); return { ok: true, msg: 'تم تسجيل الوثيقة في الأرشيف الرقمي.' };
+  };
+
+  A.reassign = function (vid, entity) {
+    if (S.ui.role !== 'admin') return { ok: false, msg: 'محجوب — نقل التبعية صلاحية حصرية لرئيس القسم.' };
+    var v = vehicle(vid); if (!v) return { ok: false };
+    var before = v.entity; v.entity = entity;
+    log('نقل تبعية سيارة', v.plate + ': «' + before + '» ← «' + entity + '» (تحديث آلي في قاعدة البيانات المركزية)');
+    save(); return { ok: true, msg: 'تم نقل تبعية ' + v.plate + ' إلى ' + entity + '.' };
+  };
+
+  A.setLifespan = function (pid, mode, value) {
+    if (S.ui.role !== 'admin') return { ok: false, msg: 'محجوب — ضبط لائحة الأعمار لرئيس القسم.' };
+    if (!value || Number(value) <= 0) return { ok: false, msg: 'أدخل قيمة صحيحة' };
+    S.lifespans[pid] = { mode: mode, value: Number(value) };
+    log('تعديل لائحة الأعمار', part(pid).name + ' — ' + Number(value) + (mode === 'km' ? ' كم' : ' شهر'));
+    save(); return { ok: true, msg: 'تم تحديث العمر الافتراضي لـ«' + part(pid).name + '».' };
+  };
+
+  A.setOdometer = function (vid, km) {
+    var v = vehicle(vid); if (!v) return { ok: false };
+    if (!km || Number(km) < v.odometer) return { ok: false, msg: 'قراءة العداد يجب أن تكون أكبر من الحالية (' + fmt(v.odometer) + ' كم)' };
+    log('تحديث قراءة العداد', v.plate + ': ' + fmt(v.odometer) + ' ← ' + fmt(km) + ' كم');
+    v.odometer = Number(km);
+    save(); return { ok: true, msg: 'تم تحديث العداد.' };
+  };
+
+  A.setVehicleStatus = function (vid, st) {
+    if (S.ui.role !== 'admin') return { ok: false, msg: 'محجوب.' };
+    var v = vehicle(vid); if (!v) return { ok: false };
+    log('تغيير حالة سيارة', v.plate + ': «' + v.status + '» ← «' + st + '»');
+    v.status = st; save(); return { ok: true, msg: 'تم تحديث حالة السيارة.' };
+  };
+
+  global.APP = {
+    ROLES: ROLES, SCREENS: SCREENS, can: can,
+    get S() { return S; }, load: load, save: save, reset: reset, clone: clone,
+    today: today, nowTime: nowTime, daysTo: daysTo, arDate: arDate, fmt: fmt, money: money,
+    vehicle: vehicle, part: part, activePermit: activePermit, isLocked: isLocked,
+    licenseExpired: licenseExpired, effStatus: effStatus, lastIssue: lastIssue,
+    lifespan: lifespan, eligibility: eligibility, partsFor: partsFor,
+    financeState: financeState, notifications: notifications, nextId: nextId, A: A, log: log
+  };
+})(window);
+
+</script>
+<script>
+/* الواجهة: الهيكل، الشاشات، التفاعل */
+(function () {
+  'use strict';
+  var APP, S;
+  var tick = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function badge(text, kind) { return '<span class="badge b-' + kind + '">' + esc(text) + '</span>'; }
+  function statusBadge(v) {
+    APP = window.APP;
+    if (APP.isLocked(v)) return badge('محتجزة — رخصة منتهية', 'red');
+    var map = { 'جاهزة': 'ok', 'بمأمورية': 'blue', 'تحت الإصلاح': 'amber', 'بديلة': 'gray', 'معطلة بالجراج': 'red', 'تحت التخريد': 'red' };
+    return badge(v.status, map[v.status] || 'gray');
+  }
+  function licBadge(v) {
+    APP = window.APP;
+    var d = APP.daysTo(v.licenseExpiry);
+    if (d < 0) return badge('منتهية منذ ' + Math.abs(d) + ' يوم', 'red');
+    if (d <= 7) return badge('تنتهي خلال ' + d + ' يوم', 'red');
+    if (d <= 30) return badge('تنتهي خلال ' + d + ' يوم', 'amber');
+    return badge(APP.arDate(v.licenseExpiry), 'ok');
+  }
+  function toast(msg, kind) {
+    var box = document.getElementById('toasts');
+    if (!box) return;
+    var el = document.createElement('div');
+    el.className = 'toast ' + (kind || '');
+    el.innerHTML = esc(msg);
+    box.appendChild(el);
+    setTimeout(function () { el.style.opacity = '0'; el.style.transition = '.3s'; setTimeout(function () { el.remove(); }, 320); }, kind === 'err' ? 6500 : 4200);
+  }
+  function flash(result) {
+    if (!result) return;
+    if (result.ok) toast(result.msg, 'ok'); else toast(result.msg, 'err');
+    render();
+  }
+
+  /* ---------- الهيكل ---------- */
+  function sidebar() {
+    APP = window.APP; S = APP.S;
+    var role = S.ui.role, groups = [], seen = {};
+    APP.SCREENS.forEach(function (s) { if (!seen[s.group]) { seen[s.group] = 1; groups.push(s.group); } });
+    var nav = groups.map(function (g) {
+      var items = APP.SCREENS.filter(function (s) { return s.group === g; }).map(function (s) {
+        var acc = APP.can(role, s.id);
+        var cls = (S.ui.screen === s.id ? 'active ' : '') + (acc === 'blocked' ? 'denied' : '');
+        return '<a class="' + cls + '" data-act="go" data-id="' + s.id + '"><span class="ic">' + s.icon + '</span><span>' + esc(s.name) + '</span>' +
+          (acc === 'blocked' ? '<span class="lock">محجوب</span>' : '') + '</a>';
+      }).join('');
+      return '<div class="grp">' + esc(g) + '</div>' + items;
+    }).join('');
+    var roleBtns = Object.keys(APP.ROLES).map(function (k) {
+      var r = APP.ROLES[k];
+      return '<button class="role-btn ' + (role === k ? 'active' : '') + '" data-act="role" data-id="' + k + '"><span class="dot"></span><span>' +
+        esc(r.name) + '<small>' + esc(r.en) + '</small></span></button>';
+    }).join('');
+    return '<aside class="sidebar">' +
+      '<div class="brand"><div class="logo"><div class="mark">م</div><div><h1>منظومة أسطول المركبات</h1><p>قسم مركبات مديرية أمن البحر الأحمر</p></div></div></div>' +
+      '<div class="roles"><div class="lbl">تبديل الدور (RBAC)</div>' + roleBtns + '</div>' +
+      '<nav class="nav">' + nav + '</nav>' +
+      '<div class="side-foot">ديمو تجريبي — البيانات محفوظة محليًا في المتصفح</div></aside>';
+  }
+
+  function topbar() {
+    APP = window.APP; S = APP.S;
+    var sc = APP.SCREENS.filter(function (s) { return s.id === S.ui.screen; })[0] || APP.SCREENS[0];
+    var n = APP.notifications();
+    var urgent = n.filter(function (x) { return x.sev === 'red'; }).length;
+    return '<header class="topbar"><div><h2>' + sc.icon + ' ' + esc(sc.name) + '</h2>' +
+      '<div class="sub">' + esc(APP.ROLES[S.ui.role].name) + ' · ' + esc(APP.ROLES[S.ui.role].desc) + '</div></div>' +
+      '<div class="spacer"></div>' +
+      '<span class="pill">🔔 ' + n.length + ' تنبيه' + (urgent ? ' · ' + urgent + ' عاجل' : '') + '</span>' +
+      '<span class="pill date">' + new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '</span>' +
+      '<button class="btn sm" data-act="reset">إعادة تعيين البيانات</button></header>';
+  }
+
+  function blockedScreen() {
+    APP = window.APP; S = APP.S;
+    var sc = APP.SCREENS.filter(function (s) { return s.id === S.ui.screen; })[0] || APP.SCREENS[0];
+    var allowed = Object.keys(APP.ROLES).filter(function (r) { return APP.can(r, sc.id) !== 'blocked'; })
+      .map(function (r) { return '<code>' + esc(APP.ROLES[r].name) + '</code>'; }).join(' ');
+    var why = {
+      missions: 'يوميات التشغيل والمأموريات محجوبة عن بلوكامين العهدة — الشاشة مخصصة لسيارات قسم المركبات وإدخال الرصد فقط.',
+      fleet: 'نقل التبعية وتعديل القوة المديرية صلاحية حصرية لرئيس القسم — الرصد محجوب تمامًا عن هذه الشاشة.',
+      history: 'التاريخ الفني ولائحة الأعمار محجوب عن العهدة — لا اطلاع ولا تعديل (حظر التعديل التأسيسي).',
+      reserve: 'المخزن الخاص برئيس القسم محجوب ومخفي تمامًا عن بلوكامين الرصد — لا يظهر له أي صنف أو رصيد.',
+      statements: 'شاشة الاستمارات والميزانيات محجوبة ماليًا عن العهدة — لا توجد أي شاشات أو تبويبات مالية لهذا المستخدم.',
+      expenses: 'مصروفات ونثريات القسم حصرية لرئيس القسم — محجوبة عن الرصد والعهدة.',
+      audit: 'سجل تتبع الإجراءات مخصص لرئيس القسم فقط.'
+    }[sc.id] || 'هذه الشاشة غير متاحة للدور الحالي وفق مصفوفة الصلاحيات.';
+    return '<div class="blocked"><div class="ic" style="color:#b9770e"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/><circle cx="12" cy="15.2" r="1.1" fill="currentColor" stroke="none"/></svg></div><h3>الشاشة محجوبة</h3>' +
+      '<p>' + esc(sc.name) + '</p><p>' + esc(why) + '</p>' +
+      '<p class="note">الأدوار المسموح لها: ' + allowed + '</p>' +
+      '<div class="who"><button class="btn" data-act="go" data-id="dash">رجوع للوحة المعلومات</button></div></div>';
+  }
+
+  /* ---------- لوحة المعلومات ---------- */
+  function dashboard() {
+    APP = window.APP; S = APP.S;
+    var vs = S.vehicles, locked = vs.filter(APP.isLocked);
+    var count = function (st) { return vs.filter(function (v) { return v.status === st && !APP.isLocked(v); }).length; };
+    var soon = vs.filter(function (v) { var d = APP.daysTo(v.licenseExpiry); return d >= 0 && d <= 30; }).length;
+    var n = APP.notifications();
+    var role = S.ui.role;
+
+    var tiles = '';
+    if (role === 'inv') {
+      var low = S.parts.filter(function (p) { return p.wh === 'GENERAL' && p.qty <= p.min; });
+      var ents = {};
+      vs.forEach(function (v) { ents[v.entity] = (ents[v.entity] || 0) + 1; });
+      tiles = '<div class="tiles">' +
+        tile('أصناف المخزن العام', S.parts.filter(function (p) { return p.wh === 'GENERAL'; }).length, 'صنف مسجل', '') +
+        tile('أصناف وصلت حد الأمان', low.length, 'تحتاج إعادة طلب', low.length ? 'alert' : 'ok') +
+        tile('طلبات مخزن خاص معلقة', S.reserveRequests.filter(function (r) { return r.status.indexOf('انتظار') >= 0; }).length, 'بانتظار رئيس القسم', 'warn') +
+        tile('جهات لديها سيارات', Object.keys(ents).length, 'فرز وتحليل الجهات', '') + '</div>';
+      var rows = Object.keys(ents).map(function (e) {
+        return '<tr><td>' + esc(e) + '</td><td class="num">' + ents[e] + '</td><td>' +
+          vs.filter(function (v) { return v.entity === e; }).map(function (v) { return '<span class="badge b-gray">' + esc(v.plate) + '</span>'; }).join(' ') + '</td></tr>';
+      }).join('');
+      return tiles + '<div class="card"><h4>فرز وتحليل الجهات <span class="tag">قراءة فقط</span></h4><div class="tbl-wrap"><table class="tbl"><thead><tr><th>الجهة</th><th>عدد السيارات</th><th>السيارات</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>' + notifCard(n);
+    }
+
+    if (role === 'ops') {
+      var ready = vs.filter(function (v) { return !APP.isLocked(v) && (v.status === 'جاهزة' || v.status === 'بديلة'); });
+      tiles = '<div class="tiles">' +
+        tile('سيارات متاحة الآن', ready.length, 'جاهزة أو بديلة — ظاهرة للرصد', 'ok') +
+        tile('بمأموريات', count('بمأمورية'), 'خارج القسم حاليًا', '') +
+        tile('محتجزة (مخفية من القائمة)', locked.length, 'رخصة منتهية بدون تصريح', locked.length ? 'alert' : '') +
+        tile('رخص تنتهي خلال ٣٠ يوم', soon, 'تحتاج متابعة تجديد', soon ? 'warn' : '') + '</div>';
+      var vrows = ready.map(function (v) {
+        var pm = APP.activePermit(v.id);
+        var lic = licBadge(v);
+        if (APP.licenseExpired(v) && pm) lic = badge('تعمل بتصريح ' + pm.no, 'blue') + '<div class="note">حتى ' + APP.arDate(pm.to) + '</div>';
+        return '<tr><td><b>' + esc(v.plate) + '</b></td><td>' + esc(v.make + ' ' + v.model) + '</td><td>' + esc(v.driver) + '</td><td>' + statusBadge(v) + '</td><td>' + lic + '</td></tr>';
+      }).join('');
+      return tiles + '<div class="card"><h4>لوحة السيارات المتاحة والبديلة <span class="tag">السيارات المحتجزة لا تظهر هنا</span></h4>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>اللوحة</th><th>الطراز</th><th>السائق</th><th>الحالة</th><th>الرخصة</th></tr></thead><tbody>' + vrows + '</tbody></table></div>' +
+        '<p class="note" style="margin-top:10px">السيارات المحتجزة (' + locked.length + ') محجوبة آليًا من قائمة اختيار السيارات بالمأموريات.</p></div>' + notifCard(n);
+    }
+
+    /* admin */
+    tiles = '<div class="tiles">' +
+      tile('إجمالي القوة المديرية', vs.length, 'سيارة ومعدة مسجلة', '') +
+      tile('جاهزة', count('جاهزة'), 'قابلة للدفع فورًا', 'ok') +
+      tile('بمأموريات', count('بمأمورية'), 'خارج القسم', '') +
+      tile('تحت الإصلاح', count('تحت الإصلاح'), 'ورشة القسم', 'warn') +
+      tile('بديلة', count('بديلة'), 'احتياطي', '') +
+      tile('معطلة بالجراج', count('معطلة بالجراج') + count('تحت التخريد'), 'تحت التخريد', 'alert') +
+      tile('محتجزة (رخصة منتهية)', locked.length, 'بدون تصريح سير ساري', locked.length ? 'alert' : '') +
+      tile('تراخيص/تصاريح تنتهي قريبًا', soon, 'خلال ٣٠ يومًا', soon ? 'warn' : '') + '</div>';
+
+    var dist = [
+      ['جاهزة', count('جاهزة'), 'ok'], ['بمأموريات', count('بمأمورية'), ''], ['تحت الإصلاح', count('تحت الإصلاح'), 'amber'],
+      ['بديلة', count('بديلة'), ''], ['معطلة/تخريد', count('معطلة بالجراج') + count('تحت التخريد'), 'red'], ['محتجزة', locked.length, 'red']
+    ].map(function (d) {
+      var pct = Math.round(d[1] / vs.length * 100);
+      return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px"><span>' + d[0] + '</span><span class="note">' + d[1] + ' (' + pct + '%)</span></div>' +
+        '<div class="bar ' + (d[2] || '') + '"><i style="width:' + pct + '%"></i></div></div>';
+    }).join('');
+
+    var pendingReserve = S.reserveRequests.filter(function (r) { return r.status.indexOf('انتظار') >= 0; });
+    var pend = pendingReserve.slice(0, 4).map(function (r) {
+      return '<tr><td>' + esc(r.kind) + '</td><td>' + esc(APP.part(r.partId).name) + '</td><td class="num">' + r.qty + '</td><td class="muted">' + esc(r.by) + '</td><td>' +
+        '<button class="btn sm primary" data-act="res-approve" data-id="' + r.id + '">✔ اعتماد</button> <button class="btn sm" data-act="res-reject" data-id="' + r.id + '">✕ رفض</button></td></tr>';
+    }).join('');
+
+    return tiles +
+      '<div class="grid2">' +
+      '<div class="card"><h4>توزيع القوة المديرية <span class="tag">Real-time</span></h4>' + dist + '</div>' +
+      '<div class="card"><h4>اعتمادات معلقة <span class="tag">' + pendingReserve.length + ' على المخزن الخاص</span></h4>' +
+      (pendingReserve.length ? '<div class="tbl-wrap"><table class="tbl" style="min-width:auto"><thead><tr><th>النوع</th><th>الصنف</th><th>الكمية</th><th>مقدم الطلب</th><th></th></tr></thead><tbody>' + pend + '</tbody></table></div>'
+        : '<p class="note">لا توجد اعتمادات معلقة.</p>') +
+      '<div class="hr"></div><div class="btn-row"><button class="btn" data-act="go" data-id="reserve">إدارة المخزن الخاص</button>' +
+      '<button class="btn" data-act="go" data-id="statements">الشاشة المالية</button></div></div>' +
+      '</div>' + notifCard(n);
+  }
+
+  function tile(k, v, note, cls) {
+    return '<div class="tile ' + (cls || '') + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div><div class="n">' + esc(note) + '</div></div>';
+  }
+
+  function notifCard(list) {
+    var items = list.slice(0, 7).map(function (n) {
+      var col = { red: 'var(--red)', amber: 'var(--amber)', blue: 'var(--blue)', purple: '#6c3fb0' }[n.sev] || 'var(--muted)';
+      return '<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #eef2f6">' +
+        '<div style="font-size:15px">' + n.icon + '</div><div style="flex:1"><div style="font-size:13px;font-weight:600;color:' + col + '">' + esc(n.title) + '</div>' +
+        '<div class="note">' + esc(n.body) + '</div></div></div>';
+    }).join('');
+    return '<div class="card"><h4>مركز التنبيهات اللحظية <span class="tag">' + list.length + ' تنبيه</span></h4>' +
+      (items || '<p class="note">لا توجد تنبيهات.</p>') +
+      (list.length > 7 ? '<p class="note" style="margin-top:10px">+ ' + (list.length - 7) + ' تنبيهات أخرى</p>' : '') + '</div>';
+  }
+    window.UI = { esc: esc, badge: badge, statusBadge: statusBadge, licBadge: licBadge, toast: toast, flash: flash, sidebar: sidebar, topbar: topbar, blockedScreen: blockedScreen, dashboard: dashboard, tile: tile, notifCard: notifCard };
+})();
+
+</script>
+<script>
+/* الشاشات: المأموريات، التراخيص، القوة، التاريخ الفني */
+(function () {
+  'use strict';
+  var U = window.UI, APP = window.APP;
+  var esc = U.esc, badge = U.badge, statusBadge = U.statusBadge, licBadge = U.licBadge;
+  var local = { lookup: null, histVehicle: null };
+
+  function S() { return APP.S; }
+  function opts(arr, sel, valKey, labelFn) {
+    return arr.map(function (x) {
+      var v = valKey ? x[valKey] : x;
+      return '<option value="' + v + '"' + (String(sel) === String(v) ? ' selected' : '') + '>' + esc(labelFn ? labelFn(x) : x) + '</option>';
+    }).join('');
+  }
+  function vehicleOpts(filterFn, sel) {
+    return opts(S().vehicles.filter(filterFn || function () { return true; }), sel, 'id', function (v) { return v.plate + ' — ' + v.make + ' ' + v.model; });
+  }
+
+  /* ---------- يوميات التشغيل والمأموريات ---------- */
+  function missions() {
+    var role = S().ui.role;
+    var rows = S().missions.map(function (m) {
+      var v = APP.vehicle(m.vehicleId);
+      var open = m.status === 'مفتوحة';
+      var edit = role === 'ops' && open
+        ? '<button class="btn sm" data-act="mission-edit" data-id="' + m.id + '" data-field="driver">تعديل السائق</button> <button class="btn sm" data-act="mission-edit" data-id="' + m.id + '" data-field="route">تعديل الخط</button> '
+        : '';
+      var close = role === 'ops' && open ? '<button class="btn sm" data-act="mission-close" data-id="' + m.id + '">إغلاق</button>' : '';
+      return '<tr><td class="num">' + APP.arDate(m.date) + '</td><td><b>' + esc(v.plate) + '</b></td><td>' + esc(m.driver) + '</td><td>' + esc(m.route) + '</td>' +
+        '<td class="muted">' + esc(m.ledger || '— يُستكمل لاحقًا') + '</td><td>' + badge(m.status, open ? 'blue' : 'gray') + '</td><td>' + edit + close + '</td></tr>';
+    }).join('');
+
+    var head = '<div class="page-head"><div><h3>يوميات التشغيل والمأموريات</h3><p>إدخال سريع بثلاثة حقول فقط — حفظ فوري لخروج السيارة، وتأجيل بيانات الدفتر الورقي.</p></div></div>';
+
+    var form = '';
+    if (role === 'ops') {
+      form = '<div class="card"><h4>فتح مأمورية طارئة <span class="tag">Fast-Track · ٣ حقول</span></h4>' +
+        '<form data-form="mission" class="inline">' +
+        '<label class="field">رقم السيارة<select name="vehicleId" required><option value="">— اختر —</option>' +
+        vehicleOpts(function (v) { return !APP.isLocked(v) && v.entity === 'قسم المركبات'; }) + '</select>' +
+        '<span class="hint">السيارات المحتجزة والتابعة لجهات أخرى لا تظهر</span></label>' +
+        '<label class="field">اسم السائق<input name="driver" required placeholder="مثال: محمود سيد"></label>' +
+        '<label class="field">خط السير<input name="route" required placeholder="مثال: الغردقة — سفاجا"></label>' +
+        '<div class="form-foot"><button class="btn primary" type="submit">حفظ وخروج السيارة فورًا</button>' +
+        '<span class="note">رقم الدفتر والصفحة يُستكملان لاحقًا من الجدول.</span></div></form></div>';
+    } else {
+      form = '<div class="alert blue"><span class="ic">👁️</span><div><b>وضع الاطلاع</b>رئيس القسم يطّلع على اليوميات ويتلقى تنبيهًا فوريًا عند أي تعديل على السائق أو خط السير.</div></div>';
+    }
+
+    return head + form + '<div class="card"><h4>المأموريات المسجلة <span class="tag">' + S().missions.length + '</span></h4>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>التاريخ</th><th>السيارة</th><th>السائق</th><th>خط السير</th><th>الدفتر الورقي</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+  }
+
+  /* ---------- التراخيص وتصاريح السير ---------- */
+  function licenses() {
+    var role = S().ui.role, t = APP.today();
+    var rows = S().vehicles.map(function (v) {
+      var p = APP.activePermit(v.id);
+      var d = APP.daysTo(v.licenseExpiry);
+      var state = APP.isLocked(v) ? badge('محظورة — لا تصريح ساري', 'red')
+        : (d < 0 ? badge('تعمل بتصريح مؤقت', 'amber') : (d <= 30 ? badge('تنتهي خلال ' + d + ' يوم', 'amber') : badge('سارية', 'ok')));
+      var permit = p ? '<span class="badge b-blue">' + esc(p.no) + '</span> <span class="note">حتى ' + APP.arDate(p.to) + ' (' + APP.daysTo(p.to) + ' يوم)</span>' : '<span class="note">—</span>';
+      return '<tr><td><b>' + esc(v.plate) + '</b><div class="muted">' + esc(v.make + ' ' + v.model) + '</div></td>' +
+        '<td class="num">' + APP.arDate(v.licenseExpiry) + '</td><td>' + U.badge(d < 0 ? 'منتهية منذ ' + Math.abs(d) + ' يوم' : d + ' يوم', d < 0 ? 'red' : d <= 30 ? 'amber' : 'gray') + '</td>' +
+        '<td>' + permit + '</td><td>' + state + '</td></tr>';
+    }).join('');
+
+    var form = '';
+    if (role === 'ops') {
+      form = '<div class="card"><h4>إصدار تصريح سير مؤقت <span class="tag">يرفع الحظر فورًا</span></h4>' +
+        '<form data-form="permit" class="inline">' +
+        '<label class="field">السيارة<select name="vehicleId" required><option value="">— اختر —</option>' + vehicleOpts(null) + '</select></label>' +
+        '<label class="field">رقم التصريح<input name="no" required placeholder="TS-2026-015"></label>' +
+        '<label class="field">تاريخ انتهاء التصريح<input type="date" name="to" required min="' + t + '"></label>' +
+        '<label class="field">ملاحظة<input name="note" placeholder="سبب التصريح"></label>' +
+        '<div class="form-foot"><button class="btn primary" type="submit">تسجيل التصريح ورفع الحظر</button></div></form>' +
+        '<p class="note">القاعدة: تاريخ اليوم &gt; تاريخ انتهاء الرخصة + لا يوجد تصريح ساري ← حظر آلي وإخفاء من قائمة المأموريات. بمجرد الحفظ يرفع الحظر حتى تاريخ انتهاء التصريح ويبدأ العدّاد.</p></div>';
+    } else if (role === 'admin') {
+      form = '<div class="alert red"><span class="ic">⛔</span><div><b>تنبيهات الحظر</b>' +
+        S().vehicles.filter(APP.isLocked).map(function (v) { return v.plate + ' (رخصة منتهية ' + APP.arDate(v.licenseExpiry) + ')'; }).join(' · ') +
+        ' — محتجزة ومخفية من قائمة المأموريات لحين تسجيل تصريح سير مؤقت.</div></div>';
+    } else {
+      form = '<div class="alert amber"><span class="ic">👁️</span><div><b>متابعة تنبيه التراخيص</b>اطلاع فقط — إصدار التصاريح من اختصاص بلوكامين الرصد.</div></div>';
+    }
+
+    var permits = S().permits.map(function (p) {
+      var v = APP.vehicle(p.vehicleId), dd = APP.daysTo(p.to);
+      return '<tr><td><b>' + esc(v.plate) + '</b></td><td>' + esc(p.no) + '</td><td class="num">' + APP.arDate(p.from) + '</td><td class="num">' + APP.arDate(p.to) + '</td>' +
+        '<td>' + badge(dd >= 0 ? 'ساري — ' + dd + ' يوم متبقٍ' : 'منتهٍ', dd >= 0 ? (dd <= 7 ? 'amber' : 'ok') : 'red') + '</td><td class="muted">' + esc(p.by) + '</td></tr>';
+    }).join('');
+
+    return '<div class="page-head"><div><h3>التراخيص وتصاريح السير المؤقتة</h3><p>تنبيهات التجديد ٣٠ و٧ أيام، وحظر آلي عند انتهاء الرخصة بدون تصريح.</p></div></div>' + form +
+      '<div class="card"><h4>موقف التراخيص <span class="tag">' + S().vehicles.length + ' مركبة</span></h4><div class="tbl-wrap"><table class="tbl"><thead><tr><th>السيارة</th><th>انتهاء الرخصة</th><th>المتبقي</th><th>تصريح ساري</th><th>الموقف</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>' +
+      '<div class="card"><h4>التصاريح المسجلة <span class="tag">' + S().permits.length + '</span></h4><div class="tbl-wrap"><table class="tbl"><thead><tr><th>السيارة</th><th>رقم التصريح</th><th>من</th><th>إلى</th><th>الحالة</th><th>بواسطة</th></tr></thead><tbody>' + permits + '</tbody></table></div></div>';
+  }
+
+  /* ---------- القوة المديرية ونقل التبعية ---------- */
+  function fleet() {
+    var role = S().ui.role;
+    var entities = ['قسم المركبات', 'إدارة الأمن', 'مركز الغردقة', 'مركز سفاجا', 'إدارة المرور', 'الشؤون الإدارية'];
+    var rows = S().vehicles.map(function (v) {
+      var action = role === 'admin'
+        ? '<select data-act="reassign" data-id="' + v.id + '" style="border:1px solid #d6e0e9;border-radius:7px;padding:4px 6px;font-size:12px;font-family:inherit">' +
+          entities.map(function (e) { return '<option' + (v.entity === e ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select>'
+        : '<span class="badge b-gray">' + esc(v.entity) + '</span>';
+      return '<tr><td><b>' + esc(v.plate) + '</b></td><td>' + esc(v.kind) + '</td><td>' + esc(v.make + ' ' + v.model + ' ' + v.year) + '</td>' +
+        '<td class="num">' + APP.fmt(v.odometer) + ' كم</td><td>' + esc(v.driver) + '</td><td>' + statusBadge(v) + '</td><td>' + action + '</td></tr>';
+    }).join('');
+    var note = role === 'admin'
+      ? '<div class="alert blue"><span class="ic">🔁</span><div><b>صلاحية حصرية لنقل التبعية</b>تغيير الجهة يحدّث الحقل آليًا في قاعدة البيانات المركزية، وينعكس فورًا على كل الشاشات.</div></div>'
+      : '<div class="alert amber"><span class="ic">👁️</span><div><b>فرز وقراءة فقط</b>نقل التبعية محجوب عن دورك — التعديل من اختصاص رئيس القسم.</div></div>';
+    return '<div class="page-head"><div><h3>القوة المديرية ونقل التبعية</h3><p>سجل السيارات موزعًا على الجهات والأقسام والمراكز.</p></div></div>' + note +
+      '<div class="card"><h4>سجل المركبات <span class="tag">' + S().vehicles.length + ' مركبة</span></h4><div class="tbl-wrap"><table class="tbl">' +
+      '<thead><tr><th>اللوحة</th><th>النوع</th><th>الطراز</th><th>العداد</th><th>السائق</th><th>الحالة</th><th>الجهة التابع لها</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+  }
+
+  /* ---------- التاريخ الفني ولائحة الأعمار ---------- */
+  function history() {
+    var role = S().ui.role;
+    var lk = local.lookup;
+    var parts = S().parts;
+
+    var spanRows = parts.map(function (p) {
+      var ls = APP.lifespan(p.id);
+      var val = ls ? (APP.fmt(ls.value) + (ls.mode === 'km' ? ' كم' : ' شهر')) : '<span class="note">غير محدد</span>';
+      var edit = role === 'admin'
+        ? '<form data-form="lifespan" class="btn-row" style="gap:6px"><input type="hidden" name="partId" value="' + p.id + '">' +
+          '<select name="mode" style="border:1px solid #d6e0e9;border-radius:6px;padding:3px 6px;font-size:12px"><option value="km"' + (ls && ls.mode === 'km' ? ' selected' : '') + '>كم</option><option value="months"' + (ls && ls.mode === 'months' ? ' selected' : '') + '>شهر</option></select>' +
+          '<input name="value" value="' + (ls ? ls.value : '') + '" style="width:80px;border:1px solid #d6e0e9;border-radius:6px;padding:3px 6px;font-size:12px">' +
+          '<button class="btn sm" type="submit">حفظ</button></form>'
+        : '';
+      return '<tr><td class="muted">' + esc(p.code) + '</td><td>' + esc(p.name) + '</td><td class="muted">' + esc(p.cat) + '</td><td><b>' + val + '</b></td><td>' + edit + '</td></tr>';
+    }).join('');
+
+    var lookupCard = '<div class="card"><h4>استدعاء التاريخ الفني الآلي <span class="tag">Automated Part History Lookup</span></h4>' +
+      '<form data-form="lookup" class="inline">' +
+      '<label class="field">السيارة<select name="vehicleId" required><option value="">— اختر —</option>' + vehicleOpts(null, lk ? lk.v : null) + '</select></label>' +
+      '<label class="field">القطعة<select name="partId" required><option value="">— اختر —</option>' +
+      parts.map(function (p) { return '<option value="' + p.id + '"' + (lk && String(lk.p) === String(p.id) ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></label>' +
+      '<div class="form-foot"><button class="btn primary" type="submit">استدعاء</button></div></form>';
+
+    if (lk) {
+      var v = APP.vehicle(lk.v), p = APP.part(lk.p), e = APP.eligibility(lk.v, lk.p), last = APP.lastIssue(lk.v, lk.p);
+      lookupCard += '<div class="hr"></div>' +
+        '<div class="kv"><dt>السيارة</dt><dd>' + esc(v.plate + ' — ' + v.make + ' ' + v.model) + ' (عداد ' + APP.fmt(v.odometer) + ' كم)</dd>' +
+        '<dt>القطعة</dt><dd>' + esc(p.name) + '</dd>' +
+        '<dt>آخر صرف</dt><dd>' + (last ? 'آخر عملية صرف لهذه القطعة لهذه السيارة كانت بتاريخ <b>' + APP.arDate(last.date) + '</b> — ' + esc(last.ledger || 'بدون مرجع') + ' — إذن ' + esc(last.docNo || '—') + ' — على عداد ' + APP.fmt(last.odo) + ' كم' : 'لا يوجد صرف سابق') + '</dd>' +
+        '<dt>العمر الافتراضي</dt><dd>' + (e.ls ? APP.fmt(e.ls.value) + (e.ls.mode === 'km' ? ' كم' : ' شهر') : 'غير محدد') + '</dd></div>' +
+        '<div class="alert ' + (e.ok ? 'green' : 'red') + '" style="margin-top:12px"><span class="ic">' + (e.ok ? '✅' : '🚫') + '</span><div><b>' + (e.ok ? 'القطعة تستحق الصرف' : 'استحقاق مبكر — ممنوع الصرف') + '</b>' + esc(e.msg) + '</div></div>';
+      if (role === 'ops') {
+        lookupCard += '<div class="btn-row"><button class="btn ' + (e.ok ? 'primary' : '') + '" data-act="tag" data-v="' + lk.v + '" data-p="' + lk.p + '">تأشير: تستحق</button>' +
+          '<button class="btn" data-act="tag-block" data-v="' + lk.v + '" data-p="' + lk.p + '">تأشير: لا تستحق</button></div>' +
+          '<p class="note" style="margin-top:8px">التأشير بـ«تستحق» يفحص التوفر: متوفرة ← إذن صرف آلي في شاشة العهدة · غير متوفرة ← إدراج آلي في جدول الاحتياجات.</p>';
+      }
+      lookupCard += '</div>';
+    } else {
+      lookupCard += '<p class="note">اختر السيارة والقطعة لعرض آخر صرف ومرجعه الدفتري والبتّ في الاستحقاق.</p></div>';
+    }
+
+    var reqRows = S().repairRequests.map(function (r) {
+      var v = APP.vehicle(r.vehicleId), p = APP.part(r.partId);
+      var st = r.status === 'مرفوض' ? badge('مرفوض — استحقاق مبكر', 'red') : (r.status === 'أمر صرف صادر' ? badge('أمر صرف صادر', 'ok') : badge(r.status, 'amber'));
+      return '<tr><td class="num">' + APP.arDate(r.date) + '</td><td><b>' + esc(v.plate) + '</b></td><td>' + esc(p.name) + '</td><td>' + badge(r.verdict, r.verdict === 'تستحق' ? 'ok' : 'red') + '</td><td>' + st + '</td><td class="muted">' + esc(r.reason) + '</td></tr>';
+    }).join('');
+
+    return '<div class="page-head"><div><h3>التاريخ الفني ولائحة الأعمار</h3><p>محرك القواعد: مطابقة تاريخ الصرف مع العمر الافتراضي المسجل لكل قطعة.</p></div></div>' +
+      lookupCard +
+      '<div class="card"><h4>طلبات الإصلاح والتأشير <span class="tag">' + S().repairRequests.length + '</span></h4><div class="tbl-wrap"><table class="tbl"><thead><tr><th>التاريخ</th><th>السيارة</th><th>القطعة</th><th>التأشير</th><th>النتيجة</th><th>تفاصيل القاعدة</th></tr></thead><tbody>' + reqRows + '</tbody></table></div></div>' +
+      '<div class="card"><h4>لائحة الأعمار الافتراضية <span class="tag">' + (role === 'admin' ? 'قابلة للتعديل — رئيس القسم' : 'قراءة') + '</span></h4>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>الكود</th><th>الصنف</th><th>القسم</th><th>العمر الافتراضي</th><th></th></tr></thead><tbody>' + spanRows + '</tbody></table></div></div>';
+  }
+
+  window.UI.missions = missions;
+  window.UI.licenses = licenses;
+  window.UI.fleet = fleet;
+  window.UI.history = history;
+  window.UI.__local = local;
+})();
+
+</script>
+<script>
+/* الشاشات: المخازن، المالي، الأرشيف، السجل */
+(function () {
+  'use strict';
+  var U = window.UI, APP = window.APP;
+  var esc = U.esc, badge = U.badge;
+  function S() { return APP.S; }
+
+  function partOpts(list, sel) {
+    return list.map(function (p) { return '<option value="' + p.id + '"' + (String(sel) === String(p.id) ? ' selected' : '') + '>' + esc(p.name + ' (' + p.code + ')') + '</option>'; }).join('');
+  }
+  function vehicleOpts(sel) {
+    return S().vehicles.map(function (v) { return '<option value="' + v.id + '"' + (String(sel) === String(v.id) ? ' selected' : '') + '>' + esc(v.plate) + '</option>'; }).join('');
+  }
+
+  /* ---------- المخزن الاستراتيجي العام ---------- */
+  function store() {
+    var role = S().ui.role;
+    var general = S().parts.filter(function (p) { return p.wh === 'GENERAL'; });
+    var low = general.filter(function (p) { return p.qty <= p.min; });
+
+    var rows = general.map(function (p) {
+      var avail = p.qty > 0;
+      var stock = role === 'ops'
+        ? (avail ? badge('متوفر', 'ok') : badge('غير متوفر', 'red'))
+        : '<b>' + APP.fmt(p.qty) + '</b> <span class="note">' + esc(p.unit) + ' · حد الأمان ' + p.min + '</span>';
+      var flag = p.qty <= p.min ? badge(p.qty === 0 ? 'نفد' : 'وصل حد الأمان', 'red') : badge('طبيعي', 'gray');
+      return '<tr><td class="muted">' + esc(p.code) + '</td><td>' + esc(p.name) + '</td><td class="muted">' + esc(p.cat) + '</td><td>' + stock + '</td><td>' + flag + '</td><td class="num">' + APP.money(p.price) + '</td></tr>';
+    }).join('');
+
+    var head = '<div class="page-head"><div><h3>المخزن الاستراتيجي العام</h3><p>حركة دفترية (وارد · منصرف · مرتجع) مرتبطة بالإذن والدفتر الورقي، وحدود أمان آلية.</p></div></div>';
+    var alertBox = low.length
+      ? '<div class="alert red"><span class="ic">📉</span><div><b>تنبيه حد الأمان (Reorder Point)</b>' + low.map(function (p) { return p.name + ' (' + p.qty + '/' + p.min + ')'; }).join(' · ') + ' — يجب إصدار طلب توريد.</div></div>'
+      : '';
+
+    var form = '';
+    if (role === 'inv') {
+      form = '<div class="card"><h4>تسجيل حركة مخزن <span class="tag">وارد · منصرف · مرتجع</span></h4>' +
+        '<form data-form="movement" class="inline">' +
+        '<label class="field">نوع الحركة<select name="type"><option>منصرف</option><option>وارد</option><option>مرتجع</option></select></label>' +
+        '<label class="field">الصنف<select name="partId" required><option value="">— اختر —</option>' + partOpts(general) + '</select><span class="hint">المخزن العام فقط — المخزن الخاص لا يظهر هنا</span></label>' +
+        '<label class="field">الكمية<input type="number" name="qty" min="1" value="1" required></label>' +
+        '<label class="field">السيارة (للمنصرف)<select name="vehicleId"><option value="">— بدون —</option>' + vehicleOpts() + '</select></label>' +
+        '<label class="field">رقم الإذن<input name="docNo" placeholder="إذن صرف 1043"></label>' +
+        '<label class="field">الدفتر / الصفحة<input name="ledger" placeholder="دفتر 12 / صفحة 35"></label>' +
+        '<label class="field">ملاحظات<input name="note" placeholder="اختياري"></label>' +
+        '<div class="form-foot"><button class="btn primary" type="submit">حفظ الحركة</button><span class="note">الربط الدفتري إلزامي في السجلات الرسمية.</span></div></form></div>';
+    } else if (role === 'admin') {
+      form = '<div class="alert blue"><span class="ic">📊</span><div><b>رؤية الرصيد وحد الأمان</b>الإدخال والتنفيذ من اختصاص بلوكامين العهدة والصرف — رئيس القسم يراقب الأرصدة والحدود فقط.</div></div>';
+    } else {
+      form = '<div class="alert amber"><span class="ic">👁️</span><div><b>رؤية التوفر فقط</b>الرصد يرى «متوفر / غير متوفر» لتأشير الاستحقاق، دون أرصدة أو أسعار.</div></div>';
+    }
+
+    var mvRows = S().movements.filter(function (m) { return APP.part(m.partId) && APP.part(m.partId).wh === 'GENERAL'; }).slice(0, 12).map(function (m) {
+      var p = APP.part(m.partId), v = m.vehicleId ? APP.vehicle(m.vehicleId) : null;
+      var kind = m.type === 'وارد' ? 'ok' : (m.type === 'مرتجع' ? 'amber' : 'blue');
+      return '<tr><td class="num">' + APP.arDate(m.date) + '</td><td>' + badge(m.type, kind) + '</td><td>' + esc(p.name) + '</td><td class="num">' + m.qty + '</td>' +
+        '<td>' + (v ? esc(v.plate) : '—') + '</td><td class="muted">' + esc(m.docNo || '—') + '</td><td class="muted">' + esc(m.ledger || '—') + '</td></tr>';
+    }).join('');
+
+    return head + alertBox + form +
+      '<div class="card"><h4>أصناف المخزن العام <span class="tag">' + general.length + ' صنف · المخزن الخاص معزول تمامًا</span></h4>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>الكود</th><th>الصنف</th><th>القسم</th><th>الرصيد</th><th>حد الأمان</th><th>سعر الوحدة</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>' +
+      '<div class="card"><h4>آخر حركات المخزن</h4><div class="tbl-wrap"><table class="tbl"><thead><tr><th>التاريخ</th><th>الحركة</th><th>الصنف</th><th>الكمية</th><th>السيارة</th><th>الإذن</th><th>الدفتر</th></tr></thead><tbody>' + mvRows + '</tbody></table></div></div>';
+  }
+
+  /* ---------- المخزن الخاص برئيس القسم ---------- */
+  function reserve() {
+    var role = S().ui.role;
+    var items = S().parts.filter(function (p) { return p.wh === 'ADMIN'; });
+    var reqs = S().reserveRequests;
+    var pending = reqs.filter(function (r) { return r.status.indexOf('انتظار') >= 0; });
+
+    var itemRows = items.map(function (p) {
+      return '<tr><td class="muted">' + esc(p.code) + '</td><td>' + esc(p.name) + '</td><td class="num"><b>' + p.qty + '</b> ' + esc(p.unit) + '</td><td class="num">' + APP.money(p.price) + '</td><td>' + badge('مخزن خاص', 'amber') + '</td></tr>';
+    }).join('');
+
+    var reqRows = reqs.map(function (r) {
+      var p = APP.part(r.partId), v = r.vehicleId ? APP.vehicle(r.vehicleId) : null;
+      var st = r.status.indexOf('انتظار') >= 0 ? badge('في انتظار اعتماد رئيس القسم', 'amber') : (r.status === 'معتمد' ? badge('معتمد', 'ok') : badge('مرفوض', 'red'));
+      var act = (role === 'admin' && r.status.indexOf('انتظار') >= 0)
+        ? '<button class="btn sm primary" data-act="res-approve" data-id="' + r.id + '">✔ اعتماد</button> <button class="btn sm" data-act="res-reject" data-id="' + r.id + '">✕ رفض</button>' : '';
+      return '<tr><td class="num">' + APP.arDate(r.date) + '</td><td>' + badge(r.kind, r.kind === 'صرف' ? 'blue' : 'gray') + '</td><td>' + esc(p.name) + '</td><td class="num">' + r.qty + '</td>' +
+        '<td>' + (v ? esc(v.plate) : '—') + '</td><td class="muted">' + esc(r.by) + '</td><td>' + st + '</td><td>' + act + '</td></tr>';
+    }).join('');
+
+    var form = '';
+    if (role === 'inv') {
+      form = '<div class="card"><h4>تسجيل طلب على المخزن الخاص <span class="tag">بانتظار اعتماد الرئيس</span></h4>' +
+        '<form data-form="reserve" class="inline">' +
+        '<label class="field">نوع الطلب<select name="kind"><option>صرف</option><option>إضافة</option></select></label>' +
+        '<label class="field">الصنف<select name="partId" required>' + partOpts(items) + '</select></label>' +
+        '<label class="field">الكمية<input type="number" name="qty" min="1" value="1" required></label>' +
+        '<label class="field">السيارة<select name="vehicleId"><option value="">— بدون —</option>' + vehicleOpts() + '</select></label>' +
+        '<label class="field">ملاحظة<input name="note" placeholder="سبب الطلب"></label>' +
+        '<div class="form-foot"><button class="btn primary" type="submit">إرسال الطلب للرئيس</button></div></form></div>';
+    } else {
+      form = '<div class="alert amber"><span class="ic">🔒</span><div><b>اعتماد حصري لرئيس القسم</b>الطلبات الواردة من بلوكامين العهدة تظهر هنا مع أزرار Approve / Reject — ولا تُنفَّذ أي حركة على الرصيد قبل الاعتماد.</div></div>';
+    }
+
+    return '<div class="page-head"><div><h3>المخزن الخاص برئيس القسم</h3><p>تبويب مستقل تمامًا — لا يظهر في المخزن العام ولا في قوائم التوفر، ومحجوب كليًا عن بلوكامين الرصد.</p></div></div>' + form +
+      '<div class="card"><h4>رصيد المخزن الخاص <span class="tag">' + items.length + ' صنف · غير دفتري</span></h4>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>الكود</th><th>الصنف</th><th>الرصيد</th><th>القيمة</th><th>النوع</th></tr></thead><tbody>' + itemRows + '</tbody></table></div></div>' +
+      '<div class="card"><h4>طلبات العهدة <span class="tag">' + pending.length + ' معلق</span></h4>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>التاريخ</th><th>النوع</th><th>الصنف</th><th>الكمية</th><th>السيارة</th><th>مقدم الطلب</th><th>الحالة</th><th></th></tr></thead><tbody>' + reqRows + '</tbody></table></div></div>';
+  }
+
+  /* ---------- الاستمارات والميزانيات ---------- */
+  function statements() {
+    var role = S().ui.role, f = APP.financeState();
+    var paid = S().statements.filter(function (s) { return s.status === 'PAID'; }).reduce(function (a, s) { return a + s.amount; }, 0);
+    var pend = S().statements.filter(function (s) { return s.status === 'PENDING'; }).reduce(function (a, s) { return a + s.amount; }, 0);
+
+    var rows = S().statements.map(function (s) {
+      var act = (f.state === 'UNLOCKED' && (role === 'admin' || f.mode === 'edit'))
+        ? '<button class="btn sm" data-act="stmt-toggle" data-id="' + s.id + '">' + (s.status === 'PAID' ? 'تغيير إلى معلق' : 'تغيير إلى منصرف') + '</button>' : '';
+      return '<tr><td class="num">' + APP.arDate(s.date) + '</td><td>' + esc(s.supplier) + '</td><td class="muted">' + esc(s.ref) + '</td>' +
+        '<td class="num"><b>' + APP.money(s.amount) + '</b></td><td>' + badge(s.status === 'PAID' ? 'منصرف' : 'معلق', s.status === 'PAID' ? 'ok' : 'amber') + '</td><td>' + act + '</td></tr>';
+    }).join('');
+
+    var summary = '<div class="tiles"><div class="tile ok"><div class="k">إجمالي المنصرف</div><div class="v">' + APP.fmt(paid) + '</div><div class="n">ج.م — SUM(amount) WHERE status=PAID</div></div>' +
+      '<div class="tile warn"><div class="k">إجمالي المعلق</div><div class="v">' + APP.fmt(pend) + '</div><div class="n">ج.م — SUM(amount) WHERE status=PENDING</div></div>' +
+      '<div class="tile"><div class="k">عدد الاستمارات</div><div class="v">' + S().statements.length + '</div><div class="n">موردون مسجلون</div></div></div>';
+
+    /* العهدة والرصد: محجوب */
+    if (role === 'inv') return U.blockedScreen();
+
+    /* رئيس القسم */
+    if (role === 'admin') {
+      var gate = S().finance.requested && f.state !== 'UNLOCKED'
+        ? '<div class="alert amber"><span class="ic">🔔</span><div><b>طلب فتح شاشة مالية من بلوكامين الرصد</b>اختر طريقة الموافقة: تحرير وإضافة بمهلة زمنية، اطلاع فقط، أو رفض.</div></div>' +
+        '<div class="btn-row" style="margin-bottom:14px"><button class="btn primary" data-act="fin-grant" data-mode="edit" data-min="60">✔ سماح بالتحرير والإضافة — ٦٠ دقيقة</button>' +
+        '<button class="btn" data-act="fin-grant" data-mode="view" data-min="60">👁️ سماح بالاطلاع فقط</button>' +
+        '<button class="btn danger" data-act="fin-grant" data-mode="reject" data-min="0">✕ رفض الطلب</button></div>'
+        : '<div class="alert blue"><span class="ic">🔐</span><div><b>صمام الأمان المالي (Gate Control)</b>شاشة الرصد مقفلة افتراضيًا. لا تُفتح إلا بموافقتك من هنا، وبمهلة زمنية تُقفل بعدها تلقائيًا.</div></div>';
+      var statusLine = f.state === 'UNLOCKED'
+        ? '<div class="alert green"><span class="ic">🔓</span><div><b>الإذن مفتوح الآن — ' + (f.mode === 'edit' ? 'تحرير وإضافة' : 'اطلاع فقط') + '</b>يُقفل تلقائيًا بعد <span id="finTimer">—</span> أو اضغط القفل اليدوي. <button class="btn sm" data-act="fin-lock">قفل الآن</button></div></div>'
+        : '';
+      return '<div class="page-head"><div><h3>الوحدة المالية — استمارات الموردين والميزانية</h3><p>حصرية لرئيس القسم: إدخال المصروفات، متابعة الاستمارات، ومنح إذن الفتح.</p></div></div>' +
+        summary + statusLine + gate +
+        '<div class="card"><h4>استمارات الموردين <span class="tag">' + S().statements.length + ' استمارة</span></h4>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>التاريخ</th><th>المورد</th><th>البيان/الاستمارة</th><th>المبلغ</th><th>الحالة</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>' +
+        '<div class="alert amber"><span class="ic">⚠️</span><div><b>ملاحظة أمنية</b>مصروفات ونثريات قسم المركبات حصرية لرئيس القسم، ومحجوبة تمامًا عن هذه الشاشة وعن بلوكامين العهدة.</div></div>';
+    }
+
+    /* الرصد: الشاشة مقفلة افتراضيًا */
+    if (f.state !== 'UNLOCKED') {
+      return '<div class="page-head"><div><h3>حصر استمارات الموردين والميزانية</h3><p>شاشة مالية — تبدأ بحالة LOCKED.</p></div></div>' +
+        '<div class="lockbox"><div class="ic" style="color:#c8a24a"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9"/><circle cx="12" cy="15.2" r="1.1" fill="currentColor" stroke="none"/></svg></div><h3>الشاشة مقفلة (LOCKED)</h3>' +
+        '<p>لا يمكن الاطلاع على الاستمارات أو إدخالها قبل موافقة رئيس القسم. اضغط «طلب إذن فتح الشاشة المالية» وسيصل إشعار لحظي لرئيس القسم ليختار: تحرير بمهلة زمنية، اطلاع فقط، أو رفض.</p>' +
+        (S().finance.requested
+          ? '<div class="countdown">⏳ الطلب مُرسل — في انتظار قرار رئيس القسم</div><div><button class="btn" data-act="fin-request" disabled>تم إرسال الطلب</button></div>'
+          : '<button class="btn" data-act="fin-request">🔑 طلب إذن فتح الشاشة المالية</button>') +
+        '<p class="note" style="margin-top:16px;color:#9db6c4">القاعدة: Status = LOCKED افتراضيًا — لا يتحول إلى UNLOCKED إلا بموافقة لحظية من جلسة رئيس القسم، مع مؤقت يقفل الشاشة فور انتهائه.</p></div>';
+    }
+
+    /* الرصد بعد الموافقة */
+    var form = f.mode === 'edit'
+      ? '<div class="card"><h4>إدخال استمارة مورد <span class="tag">٤ حقول</span></h4><form data-form="statement" class="inline">' +
+        '<label class="field">اسم المورد<input name="supplier" required></label>' +
+        '<label class="field">بيان / رقم الاستمارة<input name="ref" placeholder="استمارة 4490"></label>' +
+        '<label class="field">قيمة المبلغ<input type="number" name="amount" min="1" required></label>' +
+        '<label class="field">الحالة<select name="status"><option value="PENDING">معلق</option><option value="PAID">منصرف</option></select></label>' +
+        '<div class="form-foot"><button class="btn primary" type="submit">حفظ الاستمارة</button></div></form></div>'
+      : '<div class="alert blue"><span class="ic">👁️</span><div><b>إذن اطلاع فقط (View Only)</b>يمكنك رؤية الاستمارات والميزانية دون إدخال أو تعديل.</div></div>';
+
+    return '<div class="page-head"><div><h3>حصر استمارات الموردين والميزانية</h3><p>الإذن مفتوح مؤقتًا — يُقفل تلقائيًا.</p></div></div>' +
+      '<div class="alert green"><span class="ic">🔓</span><div><b>الشاشة مفتوحة — ' + (f.mode === 'edit' ? 'تحرير وإضافة' : 'اطلاع فقط') + '</b>يتبقى <span id="finTimer">—</span> ثم تُقفل تلقائيًا.</div></div>' +
+      summary + form +
+      '<div class="card"><h4>الاستمارات المسجلة</h4><div class="tbl-wrap"><table class="tbl"><thead><tr><th>التاريخ</th><th>المورد</th><th>البيان</th><th>المبلغ</th><th>الحالة</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+  }
+
+  /* ---------- مصروفات القسم ---------- */
+  function expenses() {
+    var total = S().expenses.reduce(function (a, e) { return a + e.amount; }, 0);
+    var rows = S().expenses.map(function (e) {
+      return '<tr><td class="num">' + APP.arDate(e.date) + '</td><td>' + badge(e.kind, 'gray') + '</td><td class="num"><b>' + APP.money(e.amount) + '</b></td><td class="muted">' + esc(e.note) + '</td></tr>';
+    }).join('');
+    return '<div class="page-head"><div><h3>مصروفات ونثريات القسم</h3><p>إدخال واطلاع حصري لرئيس القسم — محجوب عن الرصد والعهدة.</p></div></div>' +
+      '<div class="tiles"><div class="tile alert"><div class="k">إجمالي المصروفات المسجلة</div><div class="v">' + APP.fmt(total) + '</div><div class="n">ج.م — ' + S().expenses.length + ' بند</div></div></div>' +
+      '<div class="card"><h4>تسجيل مصروف <span class="tag">٤ حقول</span></h4><form data-form="expense" class="inline">' +
+      '<label class="field">التاريخ<input type="date" name="date" value="' + APP.today() + '"></label>' +
+      '<label class="field">البيان / النوع<select name="kind"><option>مشتريات</option><option>قطع غيار خارجية</option><option>مصنعيات</option><option>صيانة طارئة</option><option>نثريات</option></select></label>' +
+      '<label class="field">قيمة المبلغ<input type="number" name="amount" min="1" required></label>' +
+      '<label class="field">الملاحظات<input name="note"></label>' +
+      '<div class="form-foot"><button class="btn primary" type="submit">حفظ</button></div></form></div>' +
+      '<div class="card"><h4>البنود المسجلة</h4><div class="tbl-wrap"><table class="tbl"><thead><tr><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>ملاحظات</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+  }
+
+  /* ---------- الأرشيف الرقمي ---------- */
+  function archive() {
+    var role = S().ui.role, q = (window.UI.__q || '').trim();
+    var list = S().archive.filter(function (a) { return !q || (a.subject + a.docNo + a.entity + a.type).indexOf(q) >= 0; });
+    var rows = list.map(function (a) {
+      return '<tr><td class="muted">' + esc(a.docNo) + '</td><td>' + badge(a.type, 'blue') + '</td><td>' + esc(a.subject) + '</td><td>' + esc(a.entity) + '</td>' +
+        '<td class="num">' + APP.arDate(a.date) + '</td><td class="muted">' + esc(a.ledger) + '</td><td class="muted">📎 ' + esc(a.fileName || '—') + '</td></tr>';
+    }).join('');
+    var form = role === 'inv' ? '<div class="alert amber"><span class="ic">👁️</span><div><b>فرز وقراءة</b>رفع الوثائق من اختصاص بلوكامين الرصد.</div></div>'
+      : '<div class="card"><h4>تسجيل وثيقة <span class="tag">PDF / صور</span></h4><form data-form="archive" class="inline">' +
+      '<label class="field">رقم الوثيقة<input name="docNo" required placeholder="DOC-2026-122"></label>' +
+      '<label class="field">النوع<select name="type"><option>إشارة</option><option>كتاب دوري</option><option>مكتبة فنية</option><option>محضر</option><option>قرار</option></select></label>' +
+      '<label class="field">الجهة<input name="entity" placeholder="مديرية أمن البحر الأحمر"></label>' +
+      '<label class="field">التاريخ<input type="date" name="date" value="' + APP.today() + '"></label>' +
+      '<label class="field">موضوع مختصر<input name="subject" required></label>' +
+      '<label class="field">رقم الحفظ بالدفتر<input name="ledger" placeholder="دفتر 9 / صفحة 21"></label>' +
+      '<label class="field">اسم الملف المرفق<input name="fileName" placeholder="إشارة-تراخيص.pdf"></label>' +
+      '<div class="form-foot"><button class="btn primary" type="submit">حفظ في الأرشيف</button><span class="note">في الديمو يُحفظ اسم الملف كبيانات وصفية (بدون تخزين الملف نفسه).</span></div></form></div>';
+
+    return '<div class="page-head"><div><h3>الأرشيف الرقمي والإشارات</h3><p>مكتبات فنية، كتب دورية، إشارات — مع البيانات الوصفية والربط الدفتري.</p></div></div>' + form +
+      '<div class="card"><h4>الوثائق <span class="tag">' + list.length + ' من ' + S().archive.length + '</span></h4>' +
+      '<div class="searchbar"><form data-form="archive-search" style="display:flex;gap:8px"><input name="q" value="' + esc(q) + '" placeholder="بحث بالرقم أو الموضوع أو الجهة"><button class="btn sm" type="submit">بحث</button></form></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>الرقم</th><th>النوع</th><th>الموضوع</th><th>الجهة</th><th>التاريخ</th><th>الحفظ الدفتري</th><th>المرفق</th></tr></thead><tbody>' + (rows || '<tr><td colspan="7" class="empty">لا توجد وثائق مطابقة.</td></tr>') + '</tbody></table></div></div>';
+  }
+
+  /* ---------- سجل الإجراءات ---------- */
+  function audit() {
+    var rows = S().audit.slice(0, 60).map(function (a) {
+      return '<tr><td class="num muted">' + esc(a.at) + '</td><td><b>' + esc(a.user) + '</b></td><td>' + badge(a.action, 'gray') + '</td><td class="muted">' + esc(a.detail) + '</td></tr>';
+    }).join('');
+    return '<div class="page-head"><div><h3>سجل تتبع الإجراءات</h3><p>كل إجراء استثنائي أو اعتماد أو تعديل يُسجَّل آليًا بالوقت والتفاصيل قبل وبعد.</p></div></div>' +
+      '<div class="card"><h4>آخر الإجراءات <span class="tag">' + S().audit.length + ' إجراء</span></h4><div class="tbl-wrap"><table class="tbl"><thead><tr><th>التاريخ والوقت</th><th>المستخدم</th><th>نوع الإجراء</th><th>التفاصيل</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+  }
+
+  window.UI.store = store; window.UI.reserve = reserve; window.UI.statements = statements;
+  window.UI.expenses = expenses; window.UI.archive = archive; window.UI.audit = audit;
+})();
+
+</script>
+<script>
+/* التشغيل: العرض، الأحداث، النماذج، المؤقت */
+(function () {
+  'use strict';
+  var U = window.UI, APP = window.APP;
+  var esc = U.esc;
+
+  var VIEWS = {
+    dash: function () { return U.dashboard(); },
+    missions: function () { return U.missions(); },
+    licenses: function () { return U.licenses(); },
+    fleet: function () { return U.fleet(); },
+    history: function () { return U.history(); },
+    store: function () { return U.store(); },
+    reserve: function () { return U.reserve(); },
+    statements: function () { return U.statements(); },
+    expenses: function () { return U.expenses(); },
+    archive: function () { return U.archive(); },
+    audit: function () { return U.audit(); }
+  };
+
+  function render() {
+    var S = APP.S;
+    var sc = S.ui.screen, role = S.ui.role;
+    var acc = APP.can(role, sc);
+    var body = acc === 'blocked' ? U.blockedScreen() : (VIEWS[sc] || VIEWS.dash)();
+    document.getElementById('app').innerHTML =
+      '<div class="app">' + U.sidebar() +
+      '<div class="content">' + U.topbar() + '<main class="main">' + body + '</main></div></div>';
+    updateTimer();
+  }
+
+  function fmtLeft(ms) {
+    if (ms < 0) ms = 0;
+    var s = Math.floor(ms / 1000), m = Math.floor(s / 60), sec = s % 60;
+    return m + ':' + String(sec).padStart(2, '0');
+  }
+  function updateTimer() {
+    var el = document.getElementById('finTimer');
+    var f = APP.financeState();
+    if (f.state !== 'UNLOCKED') return;
+    var left = new Date(f.until).getTime() - Date.now();
+    if (left <= 0) { APP.A.lockFinance(); render(); U.toast('انتهت المهلة — أُقفلت الشاشة المالية تلقائيًا.', 'err'); return; }
+    if (el) el.textContent = fmtLeft(left);
+  }
+
+  /* ---------- الأحداث ---------- */
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-act]');
+    if (!el) return;
+    var act = el.getAttribute('data-act'), id = el.getAttribute('data-id');
+    var A = APP.A;
+
+    if (act === 'go') { A.go(id); location.hash = APP.S.ui.role + '/' + id; render(); }
+    else if (act === 'role') { A.setRole(id); if (APP.can(id, APP.S.ui.screen) === 'blocked') { A.go('dash'); } location.hash = id + '/' + APP.S.ui.screen; render(); }
+    else if (act === 'reset') {
+      if (confirm('إعادة تعيين كل البيانات التجريبية إلى حالتها الأصلية؟')) { APP.reset(); render(); U.toast('تمت إعادة تعيين البيانات.', 'ok'); }
+    }
+    else if (act === 'res-approve') { U.flash(A.decideReserve(Number(id), true)); }
+    else if (act === 'res-reject') { U.flash(A.decideReserve(Number(id), false)); }
+    else if (act === 'mission-close') { U.flash(A.closeMission(Number(id))); }
+    else if (act === 'mission-edit') {
+      var field = el.getAttribute('data-field');
+      var cur = el.textContent;
+      var val = prompt(field === 'driver' ? 'اسم السائق الجديد:' : 'خط السير الجديد:', '');
+      if (val) U.flash(A.editMission(Number(id), field, val));
+    }
+    else if (act === 'tag' || act === 'tag-block') {
+      var v = Number(el.getAttribute('data-v')), p = Number(el.getAttribute('data-p'));
+      if (act === 'tag-block') U.flash(A.tagReject(v, p));
+      else U.flash(A.tagRepair({ vehicleId: v, partId: p }));
+    }
+    else if (act === 'stmt-toggle') { U.flash(A.toggleStatement(Number(id))); }
+    else if (act === 'fin-request') { U.flash(A.requestFinance()); }
+    else if (act === 'fin-lock') { U.flash(A.lockFinance()); }
+    else if (act === 'fin-grant') {
+      var mode = el.getAttribute('data-mode'), min = Number(el.getAttribute('data-min')) || 60;
+      U.flash(A.grantFinance(mode, min));
+    }
+  });
+
+  document.addEventListener('change', function (ev) {
+    var el = ev.target.closest('[data-act="reassign"]');
+    if (!el) return;
+    U.flash(APP.A.reassign(Number(el.getAttribute('data-id')), el.value));
+  });
+
+  document.addEventListener('submit', function (ev) {
+    var form = ev.target.closest('[data-form]');
+    if (!form) return;
+    ev.preventDefault();
+    var kind = form.getAttribute('data-form');
+    var d = {};
+    Array.prototype.forEach.call(form.elements, function (f) { if (f.name) d[f.name] = f.value; });
+    var A = APP.A;
+
+    if (kind === 'mission') U.flash(A.addMission(d));
+    else if (kind === 'permit') U.flash(A.issuePermit(d));
+    else if (kind === 'lookup') {
+      U.__local.lookup = { v: Number(d.vehicleId), p: Number(d.partId) };
+      render();
+    }
+    else if (kind === 'lifespan') U.flash(A.setLifespan(Number(d.partId), d.mode, d.value));
+    else if (kind === 'movement') U.flash(A.addMovement(d));
+    else if (kind === 'reserve') U.flash(A.requestReserve(d));
+    else if (kind === 'statement') U.flash(A.addStatement(d));
+    else if (kind === 'expense') U.flash(A.addExpense(d));
+    else if (kind === 'archive') U.flash(A.addArchive(d));
+    else if (kind === 'archive-search') { U.__q = d.q; render(); }
+  });
+
+  /* ---------- التوجيه من الرابط (للصور التوضيحية) ---------- */
+  function applyHash() {
+    var h = (location.hash || '').replace(/^#\/?/, '');
+    var bits = h ? h.split('/') : [];
+    if (bits[0] && APP.ROLES[bits[0]]) APP.S.ui.role = bits[0];
+    if (bits[1] && VIEWS[bits[1]]) APP.S.ui.screen = bits[1];
+    /* روابط مباشرة للشاشات: ?role=&screen=&v=&p=&fin= */
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.get('role') && APP.ROLES[q.get('role')]) APP.S.ui.role = q.get('role');
+      if (q.get('screen') && VIEWS[q.get('screen')]) APP.S.ui.screen = q.get('screen');
+      if (q.get('v') && q.get('p')) U.__local.lookup = { v: Number(q.get('v')), p: Number(q.get('p')) };
+      if (q.get('q')) U.__q = q.get('q');
+      if (q.get('req')) APP.A.requestFinance();
+      if (q.get('fin')) APP.A.grantFinance(q.get('fin') === 'view' ? 'view' : 'edit', 60);
+    } catch (e) { }
+  }
+
+  function boot() {
+    APP.load();
+    applyHash();
+    render();
+    setInterval(updateTimer, 1000);
+    window.addEventListener('hashchange', function () {
+      applyHash(); render();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { } });
+  }
+
+  window.__render = render;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+</script>
+</body>
+</html>
